@@ -1,0 +1,26 @@
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import {Script} from 'node:vm'
+const read = path => fs.readFileSync('public/'+path,'utf8')
+const products = JSON.parse(read('catalog.json'))
+const ids = new Set()
+assert(Array.isArray(products) && products.length)
+for (const item of products) {
+  const id = item.permanent_app_id
+  assert(/^[a-z0-9-]+$/.test(id) && !ids.has(id), 'Invalid or duplicate app ID')
+  ids.add(id)
+  for (const key of Object.keys(item)) assert(['permanent_app_id','name','category','tagline','description','features','icon','splash','marketplace_status','demo_enabled','version'].includes(key),'Unexpected catalog field')
+  for (const key of ['name','category','description','splash']) assert(typeof item[key]==='string' && item[key].trim(), id+' needs '+key)
+  assert(Array.isArray(item.features) && item.features.every(f=>typeof f==='string'))
+  assert(['coming_soon','available','preview'].includes(item.marketplace_status))
+  assert(typeof item.demo_enabled==='boolean' && (!item.demo_enabled || id==='pick-a-square-v8'))
+  for (const path of [item.splash,item.icon].filter(Boolean)) assert(/^[a-f0-9]{16}\.(webp|png)$/.test(path) && fs.existsSync('public/'+path),'Missing artwork for '+id)
+}
+const demo = read('pick-a-square/index.html')
+new Script(demo.split('<script id="msa-v1-app">')[1].split('</script>')[0])
+new Script(read('market.js'))
+for (const content of [read('index.html'),read('catalog.json'),read('market.js'),read('market.css'),demo]) {
+  assert(!/https?:\/\/|\/api\/|\/checkout|\/admin|\/purchases|BEGIN [A-Z ]*PRIVATE KEY|[\w.-]+@[\w.-]+\.[a-z]{2,}/i.test(content),'Review external link, private route or sensitive data')
+}
+for (const m of demo.matchAll(/url\("([a-z0-9.\/-]+)"\)/gi)) assert(!m[1].includes('..') && fs.existsSync('public/pick-a-square/'+m[1]),m[1])
+console.log(products.length+' listings, artwork and scripts checked')

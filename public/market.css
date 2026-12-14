@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fbf7f9;color:#301729;font:16px/1.45 system-ui,sans-serif}
+.wrap{max-width:1232px;margin:auto;padding:0 24px}
+header{background:linear-gradient(110deg,#210912,#501338 60%,#70254e);color:white;border-bottom:2px solid #d6ad5e}
+header .wrap,.bar,.controls,nav,.identity,#hero:not([hidden]){display:flex;align-items:center;gap:12px}
+header .wrap{padding-block:12px}
+header strong{font:700 23px Georgia,serif}
+small{display:block;font-size:10px;letter-spacing:.16em;color:#ffe3a6}
+header a{color:#ffe3a6;font-size:14px;margin-left:auto}
+a,button,summary{font-weight:700;cursor:pointer;text-decoration:none}
+a:hover,summary:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #3684db;outline-offset:3px}
+#hero{margin:24px 0;border-radius:20px;padding:25px 6%;justify-content:space-between;background:linear-gradient(105deg,#25061b 3%,#470c32e6 45%,#20083b42),url('pick-a-square/venue-football.webp') center 57%/cover;color:white;box-shadow:0 8px 20px #35092a21}
+#hero img{width:min(30%,180px);height:auto;border-radius:20%}
+#hero small{font-weight:800}
+h1,h2,h3{font:bold 32px/1.1 Georgia,serif;margin:5px 0}
+h1{font-size:clamp(28px,4vw,52px)}
+h3{font-size:21px;overflow-wrap:anywhere}
+p{margin:5px 0}
+#hero p{max-width:460px;color:#f8edf5;margin:8px 0 18px}
+.play{display:inline-block;text-align:center;background:linear-gradient(#ffe5a5,#efbc53);color:#300a20;border-radius:28px;padding:11px 22px}
+.bar{justify-content:space-between;flex-wrap:wrap;margin:22px 0 14px}
+.bar p,#count,article p,li,footer,.identity span{color:#715566;font-size:14px}
+input,select,button{border:1px solid #dec9d3;border-radius:12px;color:#56183e;background:white;padding:10px 13px;font:inherit;min-height:44px;min-width:0}
+nav{gap:7px;flex-wrap:wrap}
+button{font-weight:650;font-size:14px;border-radius:30px}
+button:hover,select:hover{border-color:#6d1d4d}
+button[aria-pressed=true]{background:#58153d;color:white}
+#count{padding:14px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:18px;align-items:start}
+article{overflow:hidden;background:white;border:1px solid #eddde6;border-radius:18px;box-shadow:0 4px 16px #4011310c;position:relative}
+.cover{display:block;width:100%;aspect-ratio:9/14;object-fit:cover;object-position:center}
+.tag{position:absolute;top:10px;left:10px;border:1px solid #ebd2a7;background:#ffedbf;color:#3e152f;font-size:12px;font-weight:700;border-radius:20px;padding:4px 10px}
+.info{padding:14px}
+.identity{gap:9px}
+.identity img,header img{border-radius:9px}
+.identity span{font-size:12px}
+summary{padding:10px 0;color:#671745;font-size:14px}
+ul{padding-left:16px}
+li{margin-bottom:5px}
+article .play{width:100%;padding:10px 4px;font-size:14px}
+footer{text-align:center;padding:32px}
+@media(max-width:650px){
+.wrap{padding:0 12px}header .wrap{gap:8px}header img{width:40px;height:40px}
+header strong{font-size:17px}header small{font-size:8px}header a{font-size:12px}
+#hero{margin:14px 0;padding:18px 14px}#hero p{font-size:14px}#hero img{width:26%}
+.bar{margin:14px 0 10px;gap:6px}h2{font-size:27px}
+.controls{width:100%;gap:6px}.controls input{flex:1}
+button{font-size:13px;padding:8px 11px}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.info{padding:10px;overflow-wrap:anywhere}.identity img{display:none}h3{font-size:18px}
+}
+@media(max-width:360px){header a{display:none}#hero img{display:none}}
