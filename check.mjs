@@ -24,3 +24,8 @@ for (const content of [read('index.html'),read('catalog.json'),read('market.js')
 }
 for (const m of demo.matchAll(/url\("([a-z0-9.\/-]+)"\)/gi)) assert(!m[1].includes('..') && fs.existsSync('public/pick-a-square/'+m[1]),m[1])
 console.log(products.length+' listings, artwork and scripts checked')
+
+assert(demo.includes('demoCopyright') && demo.includes('© 2026 ACE MY BUSINESS') && demo.includes('DEMO'))
+assert(!/\.download\b|exportPNG|navigator\.share|serviceWorker\.register|rel=["']manifest|data-act=["']png|href=["'].*?\/play\//i.test(demo),'Public demo must not include paid delivery or export code')
+for(const name of ['index.html','market.js','pick-a-square/index.html'])assert(read(name).includes('$19.99'),name)
+for(const file of fs.readdirSync('public',{recursive:true}))assert(!/webmanifest|(^|[\\/])(sw\.js|play|checkout|admin|private|.*\.zip|.*\.apk)([.\\/]|$)/i.test(file),file)

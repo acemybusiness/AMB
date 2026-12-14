@@ -1,6 +1,6 @@
 # Ace My Business Marketplace
 
-Public preview with an interactive Pick A Square demo. The demo saves boards in the current browser. There is no checkout, payment processing, account system or online board sharing here.
+Public preview with an interactive Pick A Square demo. The watermarked demo saves practice boards in the current browser. The full Pick A Square plan is $19.99 USD for one year with a choice of manual or automatic renewal. There is no checkout, payment processing, account system or online board sharing here.
 
 ## Preview and publish
 

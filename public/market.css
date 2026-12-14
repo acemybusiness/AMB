@@ -51,3 +51,13 @@ button{font-size:13px;padding:8px 11px}
 .info{padding:10px;overflow-wrap:anywhere}.identity img{display:none}h3{font-size:18px}
 }
 @media(max-width:360px){header a{display:none}#hero img{display:none}}
+
+.offer{display:inline-block;color:#fff4cd;margin:8px 0 0 14px;font-size:14px}
+.annual{font-weight:700;color:#631441;margin-top:10px}
+@media(max-width:720px){.offer{display:block;margin-left:0;font-size:13px}}
+
+#plans{border:1px solid #dec9d3;padding:0 16px;background:#fff;border-radius:14px}
+#plans summary{padding:14px 0;font-size:16px}
+#plans p{font-size:14px;color:#67455c}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px;padding:10px 0 16px}
+.plans div{background:#faf3f7;border-radius:12px;padding:14px}

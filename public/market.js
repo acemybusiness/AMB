@@ -19,6 +19,7 @@ function card(p) {
   const title = add(row, 'div')
   add(title, 'h3', p.name)
   add(title, 'span', [p.category, p.version].filter(Boolean).join(' · '))
+  if (p.permanent_app_id === 'pick-a-square-v8') add(body, 'p', '$19.99 / year · Renewal optional', 'annual')
   if (p.tagline) add(body, 'p', p.tagline)
   const details = add(body, 'details')
   add(details, 'summary', 'App details')
@@ -42,6 +43,7 @@ function browse(rows) {
     shown.forEach(card)
   }
   el('#hero').hidden = !products.some(isDemo)
+  el('#plans').hidden = !products.some(p => p.permanent_app_id === 'pick-a-square-v8')
   for (const name of ['', ...new Set(products.map(p => p.category).sort())]) {
     const button = add(nav, 'button', name || 'All')
     button.value = name
