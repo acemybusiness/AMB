@@ -27,5 +27,10 @@ console.log(products.length+' listings, artwork and scripts checked')
 
 assert(demo.includes('demoCopyright') && demo.includes('© 2026 ACE MY BUSINESS') && demo.includes('DEMO'))
 assert(!/\.download\b|exportPNG|navigator\.share|serviceWorker\.register|rel=["']manifest|data-act=["']png|href=["'].*?\/play\//i.test(demo),'Public demo must not include paid delivery or export code')
-for(const name of ['index.html','market.js','pick-a-square/index.html'])assert(read(name).includes('$19.99'),name)
+for(const name of ['index.html','market.js','pick-a-square/index.html']){
+ const content=read(name)
+ assert(content.includes('$9.99')&&content.includes('$67')&&!/\$(19\.99|56\.99|37\b|136\b)/.test(content),name)
+ if(name!=='market.js')assert(content.includes('$19 ')||content.includes('$19/'),name)
+ if(name!=='market.js')assert(content.includes('$99'),name)
+}
 for(const file of fs.readdirSync('public',{recursive:true}))assert(!/webmanifest|(^|[\\/])(sw\.js|play|checkout|admin|private|.*\.zip|.*\.apk)([.\\/]|$)/i.test(file),file)

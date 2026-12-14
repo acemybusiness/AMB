@@ -19,7 +19,7 @@ function card(p) {
   const title = add(row, 'div')
   add(title, 'h3', p.name)
   add(title, 'span', [p.category, p.version].filter(Boolean).join(' · '))
-  if (p.permanent_app_id === 'pick-a-square-v8') add(body, 'p', '$19.99 / year · Renewal optional', 'annual')
+  if (p.permanent_app_id === 'pick-a-square-v8') add(body, 'p', 'From $9.99/month or $67/year', 'annual')
   if (p.tagline) add(body, 'p', p.tagline)
   const details = add(body, 'details')
   add(details, 'summary', 'App details')
