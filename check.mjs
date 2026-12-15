@@ -13,7 +13,7 @@ for (const item of products) {
   for (const key of ['name','category','description','splash']) assert(typeof item[key]==='string' && item[key].trim(), id+' needs '+key)
   assert(Array.isArray(item.features) && item.features.every(f=>typeof f==='string'))
   assert(['coming_soon','available','preview'].includes(item.marketplace_status))
-  assert(typeof item.demo_enabled==='boolean' && (!item.demo_enabled || id==='pick-a-square-v8'))
+  assert(typeof item.demo_enabled==='boolean' && (!item.demo_enabled || ['pick-a-square-v8','myp-football','myp-basketball'].includes(id)))
   if(item.app_path){assert(['football/','basketball/'].includes(item.app_path));assert(item.permanent_app_id==='myp-'+item.app_path.slice(0,-1));assert(fs.existsSync('public/'+item.app_path+'index.html'))}
   for (const path of [item.splash,item.icon].filter(Boolean)) assert(/^(?:[a-f0-9]{16}\.(?:webp|png)|myp-(?:football|basketball)(?:-cover\.svg|-icon\.png|\.svg))$/.test(path) && fs.existsSync('public/'+path),'Missing artwork for '+id)
 }
@@ -40,3 +40,5 @@ for(const [sport,version] of [['football','4.8.3'],['basketball','1.4.3']]){cons
 console.log('Both MYP apps,versions,return links and inline scripts checked');
 
 const seasonNode={textContent:""};for(const match of read("football/index.html").matchAll(/<script src="(season-data-\d+\.js)"><\/script>/g)){const code=read("football/"+match[1]);new Script(code).runInNewContext({document:{getElementById:()=>seasonNode}})};const nflSeed=JSON.parse(seasonNode.textContent);assert.deepEqual(nflSeed.myPicks,{});assert(nflSeed.games.length>200);console.log("Football season chunks reconstruct exactly; no personal picks embedded");
+
+for(const sport of ["football","basketball"]){const html=read(sport+"/index.html");assert(html.includes("myp-demo-watermark"));assert(html.includes("../myp-demo.js?v=1"));}assert(read("market.js").includes("Try demo"));
