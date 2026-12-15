@@ -11,7 +11,7 @@ function add(parent, tag, value, className) {
   return node
 }
 function card(p) {
-  const item = add(el('#grid'), 'article')
+  const item = add(el('#grid'), 'article', '', hasApp(p) ? 'myp-card' : '')
   const cover = add(item, 'img', '', 'cover')
   Object.assign(cover, {src:p.splash, alt:'', loading:'lazy', decoding:'async'})
   add(item, 'span', hasApp(p) ? 'Open app' : isDemo(p) ? 'Try it' : 'Preview', 'tag')

@@ -61,3 +61,6 @@ button{font-size:13px;padding:8px 11px}
 #plans p{font-size:14px;color:#67455c}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px;padding:10px 0 16px}
 .plans div{background:#faf3f7;border-radius:12px;padding:14px}
+
+/* Match the portrait sports covers without cropping the centered title. */
+.myp-card .cover{aspect-ratio:5/6;object-fit:contain;object-position:center;background:#10261b}.myp-card .info{text-align:center}.myp-card .identity{justify-content:center;flex-direction:column;gap:8px}.myp-card .identity img{width:48px;height:48px}.myp-card h3{overflow-wrap:normal;word-break:normal;font-size:21px;line-height:1.25}.myp-card .tag{top:12px;left:50%;transform:translateX(-50%)}.myp-card .identity span{font-size:13px}.myp-card .play{margin-top:10px}.myp-card .info>p{margin:10px 0}.myp-card .info li{text-align:left}@media(max-width:650px){.myp-card .info{padding:12px 9px}.myp-card h3{font-size:18px}.myp-card .cover{aspect-ratio:5/6}.myp-card .tag{font-size:12px;white-space:nowrap}}

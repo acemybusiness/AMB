@@ -19,3 +19,5 @@ GitHub Pages currently publishes the repository root, so the marketplace is `/AM
 The hosted MYP files reproduce the approved standalone builds with a relative AMB return link. Keep the source app storage namespaces and forecast logic intact on updates. ESPN score/injury/roster feeds, Open-Meteo weather and Google Fonts are allowlisted in Netlify headers. Feed availability still depends on provider access.
 
 Football’s large season snapshot is loaded by ordered local `season-data-*.js` chunks before the unchanged calculation scripts. The assembled JSON is verified by the build check. Embedded historical personal pick defaults are cleared for the shared edition; private backup restore remains available.
+
+Sharing: football and basketball use dedicated local PNG/SVG icons and 1200×630 PNG Open Graph images. Portrait marketplace covers keep all title text inside the image. Regenerate artwork with `node tools/myp-brand.cjs` (Playwright and Chromium required only for regeneration). Social apps may cache older previews; resending with `?share=2` requests a fresh URL preview. Update canonical/Open Graph origins if the public hosting domain changes.

@@ -268,8 +268,8 @@
       "Full local backup and restore",
       "Rest, weather and previous-game information"
     ],
-    "icon": "myp-football.svg",
-    "splash": "myp-football.svg",
+    "icon": "myp-football-icon.png",
+    "splash": "myp-football-cover.svg",
     "marketplace_status": "preview",
     "demo_enabled": false,
     "version": "4.8.3",
@@ -290,8 +290,8 @@
       "Position rankings, player comparisons and name suggestions",
       "Final-three-minute made three-point averages"
     ],
-    "icon": "myp-basketball.svg",
-    "splash": "myp-basketball.svg",
+    "icon": "myp-basketball-icon.png",
+    "splash": "myp-basketball-cover.svg",
     "marketplace_status": "preview",
     "demo_enabled": false,
     "version": "1.4.3",
