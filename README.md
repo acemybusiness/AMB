@@ -34,3 +34,5 @@ WebOver and League Manager artwork was recreated with the built-in image-generat
 WebOver final artwork includes © SRL centered in the lower safe margin, added with the built-in image tool.
 
 Football demo v4.8.4 uses Stadium Luxe presentation (black/turf/leather/gold) via local stadium-lux.css; watermark, demo restrictions, isolated storage and the unchanged forecasting engine remain. The full owner build and customer download inline the same CSS.
+
+Basketball v1.4.4 uses Courtside Luxe orange/copper and black presentation via local orange-black-lux.css. NBA projections, player rankings, tracking and data are unchanged; demo watermark/restrictions and isolated storage remain. Clean customer download updated separately.
