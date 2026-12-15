@@ -28,3 +28,7 @@ The public football/basketball routes are now practice demos with visible DEMO b
 Full splash display: all marketplace artwork uses its full native aspect ratio without cropping. Phone cards are full width. Preview/Try demo badges sit in the information section below the image, never over the artwork. The five approved burgundy/gold MYP images are used unchanged. Hockey/MLS soccer/baseball remain coming-soon previews with no invented demo links.
 
 Marketplace phone cards now use two columns while preserving complete native artwork. Working demos have only the actual demo link, with no duplicate status badge. Listings without a working demo say Coming soon below the artwork.
+
+WebOver and League Manager artwork was recreated with the built-in image-generation tool from the previous artwork, preserving brand/style and centered titles. Prompt set: tall 725:1536 standalone splash composition, WebOver Analyze/Rebuild/Create digital-device swirl; League Manager metallic crown/trophy/calendar/team shields and © SRL. Final marketplace images are normalized without cropping to 725×1536, matching the football poster. Original artwork remains available in source history.
+
+WebOver final artwork includes © SRL centered in the lower safe margin, added with the built-in image tool.
