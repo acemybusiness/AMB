@@ -1,5 +1,7 @@
 'use strict'
 const el = selector => document.querySelector(selector)
+const hasApp = p => ['football/','basketball/'].includes(p.app_path)
+const isReady = p => isDemo(p) || hasApp(p)
 const isDemo = p => p.permanent_app_id === 'pick-a-square-v8' && p.demo_enabled
 function add(parent, tag, value, className) {
   const node = document.createElement(tag)
@@ -12,7 +14,7 @@ function card(p) {
   const item = add(el('#grid'), 'article')
   const cover = add(item, 'img', '', 'cover')
   Object.assign(cover, {src:p.splash, alt:'', loading:'lazy', decoding:'async'})
-  add(item, 'span', isDemo(p) ? 'Try it' : 'Preview', 'tag')
+  add(item, 'span', hasApp(p) ? 'Open app' : isDemo(p) ? 'Try it' : 'Preview', 'tag')
   const body = add(item, 'div', '', 'info')
   const row = add(body, 'div', '', 'identity')
   if (p.icon) Object.assign(add(row, 'img'), {src:p.icon, alt:'', width:38, height:38, loading:'lazy'})
@@ -26,7 +28,8 @@ function card(p) {
   add(details, 'p', p.description)
   const list = add(details, 'ul')
   for (const feature of p.features) add(list, 'li', feature.replace(/^•\s*/, ''))
-  if (isDemo(p)) add(body, 'a', 'Play demo →', 'play').href = 'pick-a-square/index.html'
+  if (isDemo(p)) add(body, 'a', 'Play demo', 'play').href = 'pick-a-square/index.html'
+  if (hasApp(p)) add(body, 'a', 'Open app', 'play').href = p.app_path
 }
 function browse(rows) {
   const products = rows.filter(p => p.marketplace_status !== 'hidden')
@@ -37,7 +40,7 @@ function browse(rows) {
     const term = q.value.trim().toLowerCase()
     const shown = products.filter(p => (!category || p.category === category) &&
       [p.name,p.description,p.tagline,p.category,...p.features].join(' ').toLowerCase().includes(term))
-    shown.sort((a,b) => (order.value === 'demo' && Number(isDemo(b))-Number(isDemo(a))) || a.name.localeCompare(b.name))
+    shown.sort((a,b) => (order.value === 'demo' && Number(isReady(b))-Number(isReady(a))) || a.name.localeCompare(b.name))
     el('#grid').replaceChildren()
     el('#count').textContent = shown.length ? shown.length + (shown.length === 1 ? ' app' : ' apps') : 'No matching apps. Try a different search or category.'
     shown.forEach(card)

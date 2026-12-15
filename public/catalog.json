@@ -253,5 +253,48 @@
     "splash": "dc2c96fca7ff8f1a.webp",
     "marketplace_status": "available",
     "demo_enabled": true
+  },
+  {
+    "permanent_app_id": "myp-football",
+    "name": "Mind Your Picks Football",
+    "category": "Sports",
+    "tagline": "Compare matchups. Make your picks. Track the results.",
+    "description": "Explore NFL matchups with team strength, player information, score estimates and your own saved picks. Refresh live data using your Internet connection. Picks and history stay in your browser; export a backup before switching devices.",
+    "features": [
+      "Team and player ratings",
+      "Matchup projections and source-dated availability",
+      "Personal picks with optional reasons",
+      "Projected versus actual score tracking",
+      "Full local backup and restore",
+      "Rest, weather and previous-game information"
+    ],
+    "icon": "myp-football.svg",
+    "splash": "myp-football.svg",
+    "marketplace_status": "preview",
+    "demo_enabled": false,
+    "version": "4.8.3",
+    "app_path": "football/"
+  },
+  {
+    "permanent_app_id": "myp-basketball",
+    "name": "Mind Your Picks Basketball",
+    "category": "Sports",
+    "tagline": "Compare matchups. Make your picks. Track the results.",
+    "description": "Explore NBA matchups with team strength, player information, score estimates and your own saved picks. Refresh live data using your Internet connection. Picks and history stay in your browser; export a backup before switching devices.",
+    "features": [
+      "Team and player ratings",
+      "Matchup projections and source-dated availability",
+      "Personal picks with optional reasons",
+      "Projected versus actual score tracking",
+      "Full local backup and restore",
+      "Position rankings, player comparisons and name suggestions",
+      "Final-three-minute made three-point averages"
+    ],
+    "icon": "myp-basketball.svg",
+    "splash": "myp-basketball.svg",
+    "marketplace_status": "preview",
+    "demo_enabled": false,
+    "version": "1.4.3",
+    "app_path": "basketball/"
   }
 ]
