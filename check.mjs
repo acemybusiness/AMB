@@ -15,7 +15,7 @@ for (const item of products) {
   assert(['coming_soon','available','preview'].includes(item.marketplace_status))
   assert(typeof item.demo_enabled==='boolean' && (!item.demo_enabled || ['pick-a-square-v8','myp-football','myp-basketball'].includes(id)))
   if(item.app_path){assert(['football/','basketball/'].includes(item.app_path));assert(item.permanent_app_id==='myp-'+item.app_path.slice(0,-1));assert(fs.existsSync('public/'+item.app_path+'index.html'))}
-  for (const path of [item.splash,item.icon].filter(Boolean)) assert(/^(?:[a-f0-9]{16}\.(?:webp|png)|myp-(?:football|basketball)(?:-cover\.svg|-icon\.png|\.svg))$/.test(path) && fs.existsSync('public/'+path),'Missing artwork for '+id)
+  for (const path of [item.splash,item.icon].filter(Boolean)) assert(/^(?:[a-f0-9]{16}\.(?:webp|png)|myp-(?:football|basketball)(?:-cover\.svg|-icon\.png|\.svg)|myp-(?:football|basketball|hockey|soccer|baseball)-amb-splash\.webp)$/.test(path) && fs.existsSync('public/'+path),'Missing artwork for '+id)
 }
 const demo = read('pick-a-square/index.html')
 new Script(demo.split('<script id="msa-v1-app">')[1].split('</script>')[0])

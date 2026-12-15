@@ -24,3 +24,5 @@ Sharing: football and basketball use dedicated local PNG/SVG icons and 1200×630
 
 ## Watermarked MYP demos
 The public football/basketball routes are now practice demos with visible DEMO branding. Export/restore are disabled in the demo UI; demo personal/cache storage is isolated from full-edition records. Existing full-edition records are not deleted. The demo watermark is a client presentation restriction, not secure paid-access enforcement; source remains public in repository history. Clean customer ZIPs are kept outside the public repo and verified as standalone apps. No checkout, entitlement server or automatic purchase delivery is configured. Future fulfillment must verify payment server-side and return protected customer downloads, not a public query flag.
+
+Full splash display: all marketplace artwork uses its full native aspect ratio without cropping. Phone cards are full width. Preview/Try demo badges sit in the information section below the image, never over the artwork. The five approved burgundy/gold MYP images are used unchanged. Hockey/MLS soccer/baseball remain coming-soon previews with no invented demo links.
