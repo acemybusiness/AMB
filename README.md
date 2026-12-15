@@ -32,3 +32,5 @@ Marketplace phone cards now use two columns while preserving complete native art
 WebOver and League Manager artwork was recreated with the built-in image-generation tool from the previous artwork, preserving brand/style and centered titles. Prompt set: tall 725:1536 standalone splash composition, WebOver Analyze/Rebuild/Create digital-device swirl; League Manager metallic crown/trophy/calendar/team shields and © SRL. Final marketplace images are normalized without cropping to 725×1536, matching the football poster. Original artwork remains available in source history.
 
 WebOver final artwork includes © SRL centered in the lower safe margin, added with the built-in image tool.
+
+Football demo v4.8.4 uses Stadium Luxe presentation (black/turf/leather/gold) via local stadium-lux.css; watermark, demo restrictions, isolated storage and the unchanged forecasting engine remain. The full owner build and customer download inline the same CSS.
