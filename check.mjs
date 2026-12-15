@@ -13,8 +13,8 @@ for (const item of products) {
   for (const key of ['name','category','description','splash']) assert(typeof item[key]==='string' && item[key].trim(), id+' needs '+key)
   assert(Array.isArray(item.features) && item.features.every(f=>typeof f==='string'))
   assert(['coming_soon','available','preview'].includes(item.marketplace_status))
-  assert(typeof item.demo_enabled==='boolean' && (!item.demo_enabled || ['pick-a-square-v8','myp-football','myp-basketball'].includes(id)))
-  if(item.app_path){assert(['football/','basketball/'].includes(item.app_path));assert(item.permanent_app_id==='myp-'+item.app_path.slice(0,-1));assert(fs.existsSync('public/'+item.app_path+'index.html'))}
+  assert(typeof item.demo_enabled==='boolean' && (!item.demo_enabled || ['pick-a-square-v8','myp-football','myp-basketball','myp-hockey'].includes(id)))
+  if(item.app_path){assert(['football/','basketball/','hockey/'].includes(item.app_path));assert(item.permanent_app_id==='myp-'+item.app_path.slice(0,-1));assert(fs.existsSync('public/'+item.app_path+'index.html'))}
   for (const path of [item.splash,item.icon].filter(Boolean)) assert(/^(?:[a-f0-9]{16}\.(?:webp|png)|myp-(?:football|basketball)(?:-cover\.svg|-icon\.png|\.svg)|myp-(?:football|basketball|hockey|soccer|baseball)-amb-splash\.webp)$/.test(path) && fs.existsSync('public/'+path),'Missing artwork for '+id)
 }
 const demo = read('pick-a-square/index.html')
@@ -36,9 +36,9 @@ for(const name of ['index.html','market.js','pick-a-square/index.html']){
 }
 for(const file of fs.readdirSync('public',{recursive:true}))assert(!/webmanifest|(^|[\\/])(sw\.js|play|checkout|admin|private|.*\.zip|.*\.apk)([.\\/]|$)/i.test(file),file)
 
-for(const [sport,version] of [['football','4.8.4'],['basketball','1.4.4']]){const html=read(sport+'/index.html');assert(html.includes('v'+version));assert(html.includes('href="../index.html"'));for(const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)){if(/application\/json/.test(m[1]||'')){if(m[2].trim())JSON.parse(m[2]);}else new Script(m[2]);}assert(!/BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._-]+@(?:gmail|outlook)\.com/i.test(html));}
-console.log('Both MYP apps,versions,return links and inline scripts checked');
+for(const [sport,version] of [['football','4.8.4'],['basketball','1.4.4'],['hockey','1.2.0']]){const html=read(sport+'/index.html');assert(html.includes('v'+version));assert(html.includes('href="../index.html"'));for(const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)){if(/application\/json/.test(m[1]||'')){if(m[2].trim())JSON.parse(m[2]);}else new Script(m[2]);}assert(!/BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._-]+@(?:gmail|outlook)\.com/i.test(html));}
+console.log('All three MYP apps,versions,return links and inline scripts checked');
 
 const seasonNode={textContent:""};for(const match of read("football/index.html").matchAll(/<script src="(season-data-\d+\.js)"><\/script>/g)){const code=read("football/"+match[1]);new Script(code).runInNewContext({document:{getElementById:()=>seasonNode}})};const nflSeed=JSON.parse(seasonNode.textContent);assert.deepEqual(nflSeed.myPicks,{});assert(nflSeed.games.length>200);console.log("Football season chunks reconstruct exactly; no personal picks embedded");
 
-for(const sport of ["football","basketball"]){const html=read(sport+"/index.html");assert(html.includes("myp-demo-watermark"));assert(html.includes("../myp-demo.js?v=1"));}assert(read("market.js").includes("Try demo"));
+for(const sport of ["football","basketball","hockey"]){const html=read(sport+"/index.html");assert(html.includes("myp-demo-watermark"));assert(html.includes("../myp-demo.js?v=1"));}assert(read("market.js").includes("Try demo"));

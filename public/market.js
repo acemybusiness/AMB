@@ -1,6 +1,6 @@
 'use strict'
 const el = selector => document.querySelector(selector)
-const hasApp = p => ['football/','basketball/'].includes(p.app_path)
+const hasApp = p => ['football/','basketball/','hockey/'].includes(p.app_path)
 const isReady = p => isDemo(p) || hasApp(p)
 const isDemo = p => p.permanent_app_id === 'pick-a-square-v8' && p.demo_enabled
 function add(parent, tag, value, className) {

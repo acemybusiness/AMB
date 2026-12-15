@@ -301,16 +301,22 @@
     "permanent_app_id": "myp-hockey",
     "name": "Mind Your Picks Hockey",
     "category": "Sports",
-    "tagline": "Your game. Your edge.",
-    "description": "Mind Your Picks Hockey for NHL. Preview the new artwork; an online demo is coming soon.",
+    "tagline": "Compare matchups. Make your picks. Track the results.",
+    "description": "Try the watermarked NHL demo. Explore ice-themed matchups, separate goalie and skater rankings, source-dated availability and saved-pick accuracy. Refresh current game results using your Internet connection.",
     "features": [
-      "Sport-specific Mind Your Picks app",
-      "Online demo coming soon"
+      "Hockey goal projections with OT/shootout winners",
+      "Goalie and skater rankings by position",
+      "Player comparisons and name suggestions",
+      "Verified final-three-minute regulation goal averages",
+      "Projected versus actual accuracy tracking",
+      "Backup and restore in the purchased edition"
     ],
     "icon": "",
     "splash": "myp-hockey-amb-splash.webp",
-    "marketplace_status": "coming_soon",
-    "demo_enabled": false
+    "marketplace_status": "preview",
+    "demo_enabled": true,
+    "version": "1.2.0",
+    "app_path": "hockey/"
   },
   {
     "permanent_app_id": "myp-soccer",

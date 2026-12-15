@@ -36,3 +36,7 @@ WebOver final artwork includes © SRL centered in the lower safe margin, added w
 Football demo v4.8.4 uses Stadium Luxe presentation (black/turf/leather/gold) via local stadium-lux.css; watermark, demo restrictions, isolated storage and the unchanged forecasting engine remain. The full owner build and customer download inline the same CSS.
 
 Basketball v1.4.4 uses Courtside Luxe orange/copper and black presentation via local orange-black-lux.css. NBA projections, player rankings, tracking and data are unchanged; demo watermark/restrictions and isolated storage remain. Clean customer download updated separately.
+
+## Hockey Ice Luxe 1.2.0
+
+`public/hockey/` is the watermarked NHL demo, with separate `myp:demo:nhl:` personal keys and `myp-nhl-demo-data` database. Clean full-edition HTML/source and customer download archives are stored privately in the owner Library/Drive. Results poll each minute while visible; injury and roster failures do not block results. Seed: 535 finals through December 14, 2026, 535 boxes and 530 verified final-three-minute reports. Goalies and skaters have separate scales; goalie scenarios are unconfirmed. No checkout/entitlement backend is connected. Run `node check.mjs`, `node test-hockey-demo.cjs` and `node test-purchase-downloads.cjs` for release checks.
