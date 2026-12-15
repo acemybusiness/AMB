@@ -15,8 +15,10 @@ function card(p) {
   const cover = add(item, 'img', '', 'cover')
   Object.assign(cover, {src:p.splash, alt:'', loading:'lazy', decoding:'async'})
   const body = add(item, 'div', '', 'info')
-  const status = add(body, 'div', '', 'card-status')
-  add(status, 'span', hasApp(p) || isDemo(p) ? 'Try demo' : 'Preview', 'tag')
+  if (!hasApp(p) && !isDemo(p)) {
+    const status = add(body, 'div', '', 'card-status')
+    add(status, 'span', 'Coming soon', 'tag')
+  }
   const row = add(body, 'div', '', 'identity')
   if (p.icon) Object.assign(add(row, 'img'), {src:p.icon, alt:'', width:38, height:38, loading:'lazy'})
   const title = add(row, 'div')
