@@ -36,8 +36,7 @@ function card(p) {
   add(details, 'p', p.description)
   const list = add(details, 'ul')
   for (const feature of p.features) add(list, 'li', feature.replace(/^•\s*/, ''))
-  if (isDemo(p)) add(body, 'a', 'Play demo', 'play').href = 'pick-a-square/index.html'
-  if (hasApp(p)) add(body, 'a', 'Try demo', 'play').href = p.app_path
+  if (isReady(p)) add(body, 'a', 'Try demo', 'play').href = isDemo(p) ? 'pick-a-square/index.html' : p.app_path
 }
 function browse(rows) {
   const products = rows.filter(p => p.marketplace_status !== 'hidden')
