@@ -18,7 +18,7 @@ function featureDemos(demos) {
   const descriptions = {
     'pick-a-square-v8': 'Claim your favorite squares on a practice board saved in this browser.',
     'myp-football': 'Check NFL matchups and player availability, then make your weekly picks.',
-    'myp-basketball': 'Compare NBA player rankings and pick the winners of tonight’s games.',
+    'myp-basketball': 'Compare NBA player rankings and pick\u00a0the\u00a0winners of tonight’s games.',
     'myp-baseball': 'Preview MLB series, compare pitchers and hitters, and pick the winners.',
     'myp-soccer': 'Explore upcoming MLS weeks, compare players and predict match scores.',
     'myp-hockey': 'Compare NHL goalies and skaters, then track how often your picks win.'
