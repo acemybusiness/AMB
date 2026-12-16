@@ -1,6 +1,6 @@
 'use strict'
 const el = selector => document.querySelector(selector)
-const hasApp = p => ['football/','basketball/','hockey/'].includes(p.app_path)
+const hasApp = p => p.demo_enabled && ['football/','basketball/','hockey/'].includes(p.app_path)
 const isReady = p => isDemo(p) || hasApp(p)
 const isDemo = p => p.permanent_app_id === 'pick-a-square-v8' && p.demo_enabled
 function add(parent, tag, value, className) {
@@ -10,6 +10,49 @@ function add(parent, tag, value, className) {
   parent.append(node)
   return node
 }
+const demoUrl = p => isDemo(p) ? 'pick-a-square/index.html' : p.app_path
+
+function featureDemos(demos) {
+  if (!demos.length) return
+  const hero = el('#hero')
+  const descriptions = {
+    'pick-a-square-v8': 'Start a practice board, enter your name and claim your favorite squares. Your board stays in this browser.',
+    'myp-football': 'Compare NFL matchups, check player availability and make your picks for the week.',
+    'myp-basketball': 'Explore NBA matchups, compare player rankings and pick your winners for tonight’s games.',
+    'myp-hockey': 'Compare NHL goalies and skaters, pick a winner and see how your predictions stack up.'
+  }
+  const key = 'amb.marketplace.lastFeatured'
+  const choices = el('#demo-choices')
+  const buttons = demos.map((p, i) => {
+    const button = add(choices, 'button', p.name.replace(/^Mind Your Picks /, ''))
+    button.onclick = () => show(i)
+    return button
+  })
+  choices.hidden = demos.length < 2
+  function show(i) {
+    const p = demos[i]
+    hero.querySelector('h1').textContent = p.name
+    hero.querySelector('p').textContent = descriptions[p.permanent_app_id] || p.tagline
+    hero.querySelector('.offer').hidden = !isDemo(p)
+    const link = hero.querySelector('.play')
+    link.href = demoUrl(p)
+    link.setAttribute('aria-label', 'Try demo for ' + p.name)
+    hero.querySelector('img').src = p.splash
+    hero.style.setProperty('--poster', 'url(' + JSON.stringify(p.splash) + ')')
+    buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+    hero.hidden = false
+    try { localStorage.setItem(key, p.permanent_app_id) } catch {}
+  }
+  function advance() {
+    let last
+    try { last = localStorage.getItem(key) } catch {}
+    const previous = demos.findIndex(p => p.permanent_app_id === last)
+    show(previous < 0 ? Math.floor(Math.random() * demos.length) : (previous + 1) % demos.length)
+  }
+  advance()
+  window.addEventListener('pageshow', event => { if (event.persisted) advance() })
+}
+
 function card(p) {
   const item = add(el('#grid'), 'article', '', p.permanent_app_id.startsWith('myp-') ? 'myp-card splash-card' : 'splash-card')
   const poster = add(item, 'div', '', 'poster')
@@ -36,7 +79,7 @@ function card(p) {
   add(details, 'p', p.description)
   const list = add(details, 'ul')
   for (const feature of p.features) add(list, 'li', feature.replace(/^•\s*/, ''))
-  if (isReady(p)) add(body, 'a', 'Try demo', 'play').href = isDemo(p) ? 'pick-a-square/index.html' : p.app_path
+  if (isReady(p)) add(body, 'a', 'Try demo', 'play').href = demoUrl(p)
 }
 function browse(rows) {
   const products = rows.filter(p => p.marketplace_status !== 'hidden')
@@ -52,7 +95,7 @@ function browse(rows) {
     el('#count').textContent = shown.length ? shown.length + (shown.length === 1 ? ' app' : ' apps') : 'No matching apps. Try a different search or category.'
     shown.forEach(card)
   }
-  el('#hero').hidden = !products.some(isDemo)
+  featureDemos(products.filter(isReady))
   el('#plans').hidden = !products.some(p => p.permanent_app_id === 'pick-a-square-v8')
   for (const name of ['', ...new Set(products.map(p => p.category).sort())]) {
     const button = add(nav, 'button', name || 'All')

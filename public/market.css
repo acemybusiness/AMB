@@ -2,7 +2,7 @@
 body{margin:0;background:#fbf7f9;color:#301729;font:16px/1.45 system-ui,sans-serif}
 .wrap{max-width:1232px;margin:auto;padding:0 24px}
 header{background:linear-gradient(110deg,#210912,#501338 60%,#70254e);color:white;border-bottom:2px solid #d6ad5e}
-header .wrap,.bar,.controls,nav,.identity,#hero:not([hidden]){display:flex;align-items:center;gap:12px}
+header .wrap,.bar,.controls,nav,.identity{display:flex;align-items:center;gap:12px}
 header .wrap{padding-block:12px}
 header strong{font:700 23px Georgia,serif}
 small{display:block;font-size:10px;letter-spacing:.16em;color:#ffe3a6}
@@ -10,8 +10,15 @@ header a{color:#ffe3a6;font-size:14px;margin-left:auto}
 a,button,summary{font-weight:700;cursor:pointer;text-decoration:none}
 a:hover,summary:hover{text-decoration:underline}
 :focus-visible{outline:3px solid #3684db;outline-offset:3px}
-#hero{margin:24px 0;border-radius:20px;padding:25px 6%;justify-content:space-between;background:linear-gradient(105deg,#25061b 3%,#470c32e6 45%,#20083b42),url('pick-a-square/venue-football.webp') center 57%/cover;color:white;box-shadow:0 8px 20px #35092a21}
-#hero img{width:min(30%,180px);height:auto;border-radius:20%}
+#hero:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 5%;margin:22px 0;border-radius:20px;padding:24px 6%;position:relative;isolation:isolate;overflow:hidden;background:#260c1b;color:white;box-shadow:0 8px 20px #35092a21}
+#hero::before{content:"";position:absolute;inset:-16px;background:linear-gradient(100deg,#210718 8%,#380920ed 44%,#21071844),var(--poster) right 69% / 70% auto no-repeat;filter:blur(8px);z-index:-1}
+#hero img{grid-area:1/2/3/3;width:148px;height:282px;object-fit:contain;filter:drop-shadow(0 6px 12px #0006)}
+.feature-copy{align-self:end}
+#hero .offer[hidden]{display:none}
+#demo-choices:not([hidden]){align-self:start;display:flex;flex-wrap:wrap;gap:8px}
+#demo-choices button{background:#210718a8;border:1px solid #ffdda680;color:white;padding:8px 15px}
+#demo-choices button[aria-pressed=true]{background:#fff0cd;color:#410e2c;border-color:#fff0cd}
+#demo-choices button:hover{border-color:white;text-decoration:underline}
 #hero small{font-weight:800}
 h1,h2,h3{font:bold 32px/1.1 Georgia,serif;margin:5px 0}
 h1{font-size:clamp(28px,4vw,52px)}
@@ -43,14 +50,19 @@ footer{text-align:center;padding:32px}
 @media(max-width:650px){
 .wrap{padding:0 12px}header .wrap{gap:8px}header img{width:40px;height:40px}
 header strong{font-size:17px}header small{font-size:8px}header a{font-size:12px}
-#hero{margin:14px 0;padding:18px 14px}#hero p{font-size:14px}#hero img{width:26%}
+#hero:not([hidden]){margin:14px 0;padding:16px 12px;gap:14px 10px}
+#hero img{grid-area:1/2;width:clamp(74px,25vw,128px);height:auto;aspect-ratio:1/2}
+#hero h1{font-size:clamp(23px,6.5vw,32px);text-wrap:balance}
+#demo-choices:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#demo-choices button{padding:6px 2px}
+#hero p{font-size:14px}
 .bar{margin:14px 0 10px;gap:6px}h2{font-size:27px}
 .controls{width:100%;gap:6px}.controls input{flex:1}
 button{font-size:13px;padding:8px 11px}
 #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .info{padding:10px;overflow-wrap:anywhere}.identity img{display:none}h3{font-size:18px}
 }
-@media(max-width:360px){header a{display:none}#hero img{display:none}}
+@media(max-width:360px){header a{display:none}}
 
 .offer{display:inline-block;color:#fff4cd;margin:8px 0 0 14px;font-size:14px}
 .annual{font-weight:700;color:#631441;margin-top:10px}
