@@ -495,7 +495,7 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
 .team-emblem.jets-mark:not(.logo-ready) svg{filter:drop-shadow(0 0 1px white) drop-shadow(0 0 1px white)}
 details.g .wpb.split-white{position:relative;gap:0}
 details.g .wpb.split-white:after{content:"";position:absolute;inset:0 auto 0 var(--split);transform:translateX(-50%);width:3px;background:white;box-shadow:0 0 0 1px #0009;pointer-events:none;z-index:2}
-</style></head>
+</style><style>.review-bar{text-align:center;padding:6px}.matchup-review{margin:8px;padding:9px;border:1px solid #a7cb96;border-radius:10px;text-align:left;overflow-wrap:anywhere}.matchup-review summary{font-weight:800;text-align:center;cursor:pointer}.matchup-review li{margin:5px 0}.matchup-review a{color:#b8edda}.matchup-review p{font-size:14px;line-height:1.4}</style></head>
 <body><div class="myp-demo-banner"><strong>DEMO</strong><span>Practice mode · Full download after purchase</span></div><div class="myp-demo-watermark" aria-hidden="true">DEMO</div>
 
 <header class="top">
@@ -508,7 +508,7 @@ details.g .wpb.split-white:after{content:"";position:absolute;inset:0 auto 0 var
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.10</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.11</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
@@ -2104,10 +2104,73 @@ async function refreshHealth(){
 }
 document.getElementById('healthRefresh').addEventListener('click',refreshHealth);
 healthNotice();
-if(!window.MYP_DISABLE_AUTO)refreshHealth();
+/* Full matchup review owns automatic refresh. */
 async function pollResults(){if(document.hidden||RESULT_BUSY)return;CUR_WEEK=calendarWeek();[...wkSel.options].forEach(o=>o.textContent='Week '+o.value+(+o.value===CUR_WEEK?' · now':''));const opened=[...document.querySelectorAll('details.g[open]')].map(n=>n.dataset.gameId);try{const result=await refreshResults(new Date(G[0].utc).getUTCFullYear(),calendarWeek());if(result.statsChanged)runAll();else renderWeek();for(const id of opened){const el=[...document.querySelectorAll('details.g')].find(n=>n.dataset.gameId===id);if(el)el.open=true;}}catch(e){DATA.resultsIssue=e.message;renderResultCoverage(+wkSel.value);}}
 if(!window.MYP_DISABLE_AUTO){setInterval(pollResults,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollResults();});}
 
+
+/* Matchup review v1: evidence checks; projection weights and saved picks unchanged. */
+const REVIEW_KEY='myp-football-2026-review-v1';
+let REVIEW={weather:{},news:[],newsCheckedAt:null,newsError:'Not checked',checkedAt:null};
+try{const c=JSON.parse(localStorage.getItem(REVIEW_KEY)||'null');if(c&&c.version===1&&c.season===2026&&c.weather&&typeof c.weather==='object'&&!Array.isArray(c.weather)&&Array.isArray(c.news))REVIEW={...REVIEW,...c,news:c.news.filter(n=>n&&typeof n.headline==='string'&&typeof n.description==='string'&&Array.isArray(n.teams))};}catch(e){}
+let REVIEW_BUSY=null;
+const reviewTime=t=>Number.isFinite(Date.parse(t))?new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET':'Not checked';
+const reviewFresh=(t,h)=>Number.isFinite(Date.parse(t))&&Date.parse(t)<=Date.now()+300000&&Date.now()-Date.parse(t)<h*3600000;
+function reviewSave(){try{localStorage.setItem(REVIEW_KEY,JSON.stringify({...REVIEW,version:1,season:2026}));REVIEW.saveError='';}catch(e){REVIEW.saveError='Review cache could not be saved';}}
+function reviewNews(payload,now=Date.now()){
+ if(!Array.isArray(payload?.articles))throw Error('News response missing articles');
+ return payload.articles.filter(a=>a&&typeof a.headline==='string'&&reviewFresh(a.published,168)).slice(0,100).map(a=>({headline:a.headline.slice(0,400),description:String(a.description||'').slice(0,1200),published:a.published,url:/^https:\/\//.test(a.links?.web?.href||'')?a.links.web.href:'',teams:(a.categories||[]).filter(c=>c.type==='team'&&c.team?.abbreviation).map(c=>providerTeam(c.team.abbreviation))}));
+}
+function gameNews(g){const names=[T[g.a][0],T[g.h][0],NICK(g.a),NICK(g.h)].map(x=>x.toLowerCase());return REVIEW.news.filter(n=>n.teams?.some(t=>t===g.a||t===g.h)||names.some(t=>(n.headline+' '+n.description).toLowerCase().includes(t))).slice(0,5);}
+function reviewFlags(g){
+ const flags=[],p=PROJ[g.id],past=Date.parse(g.utc)<=Date.now()||START_LOCKS[g.id];
+ if(past)return ['Game started or start time passed — picks remain subject to existing locks'];
+ if(!reviewFresh(REVIEW.checkedAt,0.5))flags.push('Full review needs refresh');
+ if(DATA.resultsIssue||!reviewFresh(DATA.resultsCheckedAt,0.5))flags.push('Latest results need verification');
+ if(HEALTH.refreshError||HEALTH.week!==calendarWeek()||!reviewFresh(HEALTH.reportAt||HEALTH.checkedAt,36)||![g.a,g.h].every(t=>Object.hasOwn(HEALTH.teams||{},t)))flags.push('Injury coverage incomplete or stale');
+ if(!reviewFresh(DATA.rosterReport?.checkedAt,24)||REVIEW.rosterError)flags.push('Depth chart needs verification');
+ if(!indoor(g)&&(!reviewFresh(REVIEW.weather[g.id]?.checkedAt,3)||REVIEW.weather[g.id]?.error))flags.push('Kickoff weather unverified');
+ if(REVIEW.newsError||!reviewFresh(REVIEW.newsCheckedAt,0.5))flags.push('News feed needs refresh');
+ for(const t of [g.a,g.h]){
+  const notes=(HEALTH.playerNotes?.[t]||[]).filter(n=>n.status!=='Active');
+  if(notes.length)flags.push(ab(t)+': '+notes.slice(0,5).map(n=>n.name+' ('+n.status+')').join(', ')+(notes.length>5?' +'+(notes.length-5)+' more':''));
+ }
+ if(gameNews(g).some(n=>/retir|personal|ankle|limited|questionable|ruled out|suspend|concuss|injur/i.test(n.headline+' '+n.description)))flags.push('Player news needs review — availability or workload may change');
+ if(p&&Math.abs(p.sh-p.sa)<=7)flags.push('Within one score — player availability could matter');
+ flags.push(Date.parse(g.utc)-Date.now()<90*60000?'Confirm official game-day inactives now':'Final inactives and workload still unconfirmed');
+ return flags;
+}
+function reviewCard(g){
+ const p=PROJ[g.id],flags=reviewFlags(g),news=gameNews(g),wx=REVIEW.weather[g.id];
+ return `<details class="matchup-review"><summary>Matchup check · ${flags.length} item${flags.length===1?'':'s'} to review</summary><p class="note">Checked ${esc(reviewTime(REVIEW.checkedAt))}. Source dates below remain separate.</p><ul>${flags.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p><b>Last games</b><br>${esc(T[g.a][0])}: ${esc(previousResult(g.a,g))}<br>${esc(T[g.h][0])}: ${esc(previousResult(g.h,g))}</p><p class="note">${esc(restBadge(g.a,g).replace(/<[^>]*>/g,''))} · ${esc(restBadge(g.h,g).replace(/<[^>]*>/g,''))}</p><p><b>Current projection:</b> ${p?esc(ab(g.a)+' '+p.sa+'–'+p.sh+' '+ab(g.h)):'Unavailable'}. See Missing players & replacement history for available replacement evidence. A depth chart does not confirm the starter, and Active does not confirm a full workload.</p><p class="note">Injuries: ${esc(reviewTime(HEALTH.reportAt||HEALTH.checkedAt))}<br>Roster/depth: ${esc(reviewTime(DATA.rosterReport?.checkedAt))}<br>Weather: ${indoor(g)?'Roof classified as indoor; verify roof changes':wx?esc(reviewTime(wx.checkedAt))+(wx.error?' · refresh failed; earlier conditions retained':' · '+esc(wx.temp+'°F, wind '+wx.wind+' mph, rain chance '+wx.rain+'%')):'Not verified'}<br>News checked: ${esc(reviewTime(REVIEW.newsCheckedAt))}${REVIEW.newsError?' · '+esc(REVIEW.newsError):''}</p>${news.length?'<b>Recent matchup news</b>'+news.map(n=>'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(n.url||'https://www.espn.com/nfl/')+'">'+esc(n.headline)+'</a><br><small>'+esc(reviewTime(n.published))+'</small></p>').join(''):'<p class="note">No matching headlines in this feed. This does not establish that no breaking news exists.</p>'}<p><a target="_blank" rel="noopener noreferrer" href="https://www.nfl.com/injuries/">Official injury reports</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.espn.com/nfl/team/_/name/${esc(ab(g.a).toLowerCase())}">${esc(ab(g.a))} news</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.espn.com/nfl/team/_/name/${esc(ab(g.h).toLowerCase())}">${esc(ab(g.h))} news</a></p></details>`;
+}
+function renderReviews(){
+ for(const el of document.querySelectorAll('details.g[data-game-id]')){const g=G.find(x=>x.id===el.dataset.gameId);if(!g||g.hs!=null)continue;let old=el.querySelector(':scope > .matchup-review');const opened=old?.open;const box=document.createElement('div');box.innerHTML=reviewCard(g);const card=box.firstElementChild;card.open=!!opened;if(old)old.replaceWith(card);else el.append(card);}
+ const n=document.getElementById('matchupReviewStatus');if(n)n.textContent=REVIEW_BUSY?'Checking matchups…':'Full review '+reviewTime(REVIEW.checkedAt)+(REVIEW.error?' · '+REVIEW.error:'')+(REVIEW.saveError?' · '+REVIEW.saveError:'')+' · Auto checks run while open; final availability needs confirmation.';
+}
+async function reviewWeather(){
+ const games=FUT.filter(g=>!START_LOCKS[g.id]&&!indoor(g)&&Date.parse(g.utc)>Date.now()&&Date.parse(g.utc)-Date.now()<15*86400000),groups=new Map();
+ for(const g of games){const key=g.lat+','+g.lon;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(g);}
+ const queue=[...groups.entries()];let failures=0;
+ async function worker(){while(queue.length){const [key,rows]=queue.shift();try{const [lat,lon]=key.split(',');const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,wind_speed_10m,precipitation_probability&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT&forecast_days=16`);for(const g of rows){const i=j.hourly?.time?.indexOf(g.utc.slice(0,13)+':00'),h=j.hourly;if(!(i>=0)||![h.temperature_2m[i],h.wind_speed_10m[i],h.precipitation_probability[i]].every(Number.isFinite))throw Error('Kickoff forecast missing');const wx={temp:Math.round(h.temperature_2m[i]),wind:Math.round(h.wind_speed_10m[i]),rain:h.precipitation_probability[i],checkedAt:new Date().toISOString()};REVIEW.weather[g.id]=wx;OV[g.id]={...OV[g.id],temp:wx.temp,wind:wx.wind,precip:wx.rain>=50?1:0};}}catch(e){failures++;for(const g of rows)REVIEW.weather[g.id]={...REVIEW.weather[g.id],error:e.message};}}}
+ await Promise.all(Array.from({length:Math.min(4,queue.length)},worker));saveOV();return failures;
+}
+async function reviewAll(){
+ if(REVIEW_BUSY)return REVIEW_BUSY;
+ const btn=document.getElementById('reviewAll');if(btn)btn.disabled=true;
+ REVIEW_BUSY=(async()=>{
+  REVIEW.error='';REVIEW.rosterError='';
+  const h=await Promise.allSettled([refreshHealth(),reviewWeather(),(async()=>{try{const j=await getJSON(FootballFeeds.BASE+'news?limit=100');REVIEW.news=reviewNews(j);REVIEW.newsCheckedAt=new Date().toISOString();REVIEW.newsError='';}catch(e){REVIEW.newsError=e.message;}})()]);
+  // Depth refresh is independent of injury-feed availability.
+  if(HEALTH.refreshError||!reviewFresh(DATA.rosterReport?.checkedAt,0.25)){try{await refreshRosters();}catch(e){REVIEW.rosterError=e.message;}}
+  const issues=[];if(HEALTH.refreshError)issues.push('injury check incomplete');if(REVIEW.rosterError)issues.push('depth check incomplete');if(h[1].status==='rejected'||h[1].value)issues.push('some weather unavailable');if(REVIEW.newsError)issues.push('news unavailable');if(DATA.resultsIssue)issues.push('some results unavailable');REVIEW.error=issues.join(' · ');REVIEW.checkedAt=new Date().toISOString();reviewSave();runAll();
+ })().catch(e=>{REVIEW.error='Review incomplete: '+e.message;}).finally(()=>{REVIEW_BUSY=null;if(btn)btn.disabled=false;renderReviews();});
+ renderReviews();return REVIEW_BUSY;
+}
+const reviewBar=document.createElement('div');reviewBar.className='review-bar';reviewBar.innerHTML='<button class="btn" id="reviewAll" type="button">Check all matchups</button><p class="note" id="matchupReviewStatus" aria-live="polite"></p>';document.getElementById('healthRefresh').parentElement.after(reviewBar);document.getElementById('reviewAll').onclick=reviewAll;
+const reviewObserver=new MutationObserver(()=>{if(!window.REVIEW_RENDER_PENDING){window.REVIEW_RENDER_PENDING=true;setTimeout(()=>{window.REVIEW_RENDER_PENDING=false;reviewObserver.disconnect();renderReviews();reviewObserver.observe(document.getElementById('weekList'),{childList:true});},0);}});reviewObserver.observe(document.getElementById('weekList'),{childList:true});renderReviews();
+if(!window.MYP_DISABLE_AUTO){reviewAll();setInterval(()=>{if(!document.hidden)reviewAll();},15*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reviewFresh(REVIEW.checkedAt,0.25))reviewAll();});document.addEventListener('change',e=>{if(e.target.id==='wkSel')reviewAll();});}
+if(window.MYP_TEST_MODE)window.MYPReviewTest={reviewAll,reviewFlags,reviewNews,reviewWeather,renderReviews,getState:()=>REVIEW};
 
 try{ const t=localStorage.getItem('gpl-tab'); const b=t&&document.querySelector(`#tabs button[data-tab="${t}"]`); if(b) b.click(); }catch(e){}
 })();
