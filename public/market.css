@@ -76,3 +76,9 @@ button{font-size:13px;padding:8px 11px}
 
 /* Two complete posters per row on phones; no duplicate demo badges. */
 @media(max-width:650px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:none}.splash-card .info{padding:12px 8px}.splash-card h3,.myp-card.splash-card h3{font-size:18px;line-height:1.25}.splash-card .info>p,.splash-card .identity span{font-size:14px}.splash-card .play{font-size:15px;padding:11px 3px}.splash-card .tag{font-size:13px;padding:5px 9px}.splash-card .card-status{margin-bottom:10px}.splash-card summary{font-size:14px}.splash-card .poster{border-radius:16px 16px 0 0}}
+
+#plans,.bar>div:first-child,#count{text-align:center}
+#plans p,.bar p,#count{font-weight:700;text-wrap:balance}
+#plans[open]{padding-bottom:10px}
+#apps .bar{flex-direction:column;justify-content:center}
+#apps nav,.controls{justify-content:center}
