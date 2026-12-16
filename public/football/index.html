@@ -475,6 +475,21 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
  #tab-season #engineCheck tbody td.blank{display:none}
 }
 @media(max-width:360px){#tab-season #allGames table.data td{font-size:12px}#allGames .ti{gap:2px}}
+</style><style>#teamScoreCorrections>.availability-block{padding:6px;text-align:center}
+#teamScoreCorrections label{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;margin:4px auto 10px}
+#teamScoreCorrections select{min-height:44px;max-width:80%;font:700 14px system-ui}
+#teamScoreCorrections .cal-count{background:#234636;padding:9px 3px;border-radius:10px;font:600 14px/1.5 system-ui}
+#teamScoreCorrections .cal-count b{color:#ffe09b;font-size:15px}
+#teamScoreCorrections p{font:500 13px/1.45 system-ui;color:#d2e1d7;margin:9px auto;max-width:52ch}
+#teamScoreCorrections table{table-layout:fixed;width:100%;border-collapse:collapse}
+#teamScoreCorrections :is(th,td){text-align:center;padding:10px 2px;white-space:normal;font:700 14px/1.25 system-ui;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;border-bottom:1px solid #ffffff1c}
+#teamScoreCorrections thead th{background:#091912;color:#ffe3a9;font-size:13px}
+#teamScoreCorrections th:first-child{width:48%}
+#teamScoreCorrections th:nth-child(2){width:20%}
+#teamScoreCorrections tbody tr:nth-child(even){background:#ffffff09}
+#teamScoreCorrections .above{color:#ffcf95}
+#teamScoreCorrections .below{color:#a5dfff}
+#teamScoreCorrections details details summary{padding:12px;font-weight:bold}
 </style></head>
 <body><div class="myp-demo-banner"><strong>DEMO</strong><span>Practice mode · Full download after purchase</span></div><div class="myp-demo-watermark" aria-hidden="true">DEMO</div>
 
@@ -488,7 +503,7 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.8</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.9</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
@@ -1118,7 +1133,38 @@ function correctionWords(n){return n>0?'raise '+n:n<0?'lower '+Math.abs(n):'no c
 function teamScorePanel(g,p){const saved=Object.values(PICK_TRACK.games).find(r=>r.id===g.id),done=g.hs!=null,valid=x=>x&&Number.isFinite(x.away)&&Number.isFinite(x.home),legacy=saved&&Number.isFinite(saved.awayScore)&&Number.isFinite(saved.homeScore)?{away:saved.awayScore,home:saved.homeScore}:null,x=valid(saved?.teamScoreAdjustment)?saved.teamScoreAdjustment:legacy||(!done?(valid(p.teamScoreAdjustment)?p.teamScoreAdjustment:{away:p.sa,home:p.sh}):null);if(!done)return '';return `<div class="forecast-compare"><span>${saved&&x?'Saved projection':'Estimated score'}</span><b>${x?x.away+'–'+x.home:p.sa+'–'+p.sh}</b></div>`;}
 
 
-function renderTeamScoreCorrections(){const node=document.getElementById('teamScoreCorrections');if(!node)return;node.innerHTML=`<details class="availability-block"><summary>Team score calibration</summary><p class="note">Team scores start from prior-season ratings and gradually use more current-season results. Forecast errors are monitored separately; no extra error-based points are added to new forecasts. Saved forecasts stay frozen.</p><div class="tbl"><table class="mini"><thead><tr><th>Team</th><th>Games</th><th>Original average miss</th><th>Score change</th></tr></thead><tbody>${TEAMS.slice().sort((a,b)=>T[a][0].localeCompare(T[b][0])).map(t=>{const r=TEAM_SCORE_CORRECTIONS[t];return '<tr><td>'+esc(T[t][0])+'</td><td>'+(r?.games||0)+'</td><td>'+(r?Math.abs(r.meanError).toFixed(2)+(r.meanError>0?' high':r.meanError<0?' low':' balanced'):'Unavailable')+'</td><td>'+correctionWords(r?.correction||0)+'</td></tr>';}).join('')}</tbody></table></div><p class="note">Saved pregame original forecasts are used when available; older games use historical recalculations. Week 1 uses prior-season team scoring ratings. This gradual baseline is not a guarantee of better future accuracy. It does not alter team/player strength, winner confidence or saved personal picks.</p></details>`;}
+function renderTeamScoreCorrections(){
+ const node=document.getElementById('teamScoreCorrections');if(!node)return;
+ const opened=node.querySelector('details')?.open,previous=node.querySelector('select')?.value;
+ const weeks=[...new Set(DONE.map(g=>g.wk))].sort((a,b)=>b-a);
+ node.innerHTML=`<details class="availability-block" ${opened?'open':''}><summary>Team score calibration</summary>
+ <label>Show <select>${'<option value="season">Season average</option>'}${weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('')}</select></label>
+ <div class="cal-count" aria-live="polite"></div>
+ <p>High means the forecast was above the actual score. Low means it was below.</p>
+ <table><thead></thead><tbody></tbody></table>
+ <details><summary>How this works</summary><p>Season averages compare original forecasts with actual points. High and low misses can cancel out. We use saved pregame forecasts when available and historical estimates otherwise. Week 1 uses prior-season ratings. This report leaves saved picks and forecasts unchanged.</p></details></details>`;
+ const select=node.querySelector('select');
+ if(weeks.includes(Number(previous)))select.value=previous;
+ function show(){
+  const season=select.value==='season',week=season?weeks[0]:Number(select.value);
+  const schedule=G.filter(g=>g.wk===week);
+  const weekly=FootballTeamScores.derive(DONE.filter(g=>g.wk===week),BT,PICK_TRACK,Date.now(),TEAM_SCORE_BASELINES);
+  const included=Object.values(weekly).reduce((n,r)=>n+r.games,0)/2;
+  const data=season?TEAM_SCORE_CORRECTIONS:weekly;
+  const total=Object.values(data).reduce((n,r)=>n+r.games,0)/2;
+  const byes=TEAMS.filter(t=>!schedule.some(g=>g.h===t||g.a===t));
+  node.querySelector('.cal-count').innerHTML=week?`<b>Week ${week} · ${included} of ${schedule.length} games included</b>${season?`<br>${total} games through Week ${week}`:''}${byes.length?`<br>Bye · ${byes.map(t=>ab(t)).join(', ')}`:''}`:'No completed games yet';
+  node.querySelector('thead').innerHTML=`<tr><th>Team</th><th>${season?'Games':'Points'}</th><th>${season?'Avg. miss':'Miss'} (pts)</th></tr>`;
+  node.querySelector('tbody').innerHTML=TEAMS.slice().sort((a,b)=>T[a][0].localeCompare(T[b][0])).map(t=>{
+   const r=data[t],g=schedule.find(g=>g.h===t||g.a===t),err=r?.meanError;
+   const value=season?(r?.games||0):!g?'Bye':(g.h===t?g.hs:g.as)??'Pending';
+   const miss=!r?'—':err===0?'On target':Math.abs(err).toFixed(season?2:0)+(err>0?' high':' low');
+   return `<tr><th scope="row">${esc(T[t][0])}</th><td>${value}</td><td class="${err>0?'above':err<0?'below':''}">${miss}${season&&r?.correction?'<br>Score change · '+correctionWords(r.correction):''}</td></tr>`;
+  }).join('');
+ }
+ select.onchange=show;show();
+}
+
 function scoreAverageCoverage(){const rows=DONE.filter(g=>BT[g.id]&&Number.isFinite(g.hs)&&Number.isFinite(g.as)),week=rows.length?Math.max(...rows.map(g=>g.wk)):0,loaded=rows.filter(g=>g.wk===week).length,total=G.filter(g=>g.wk===week).length;return {week,games:rows.length,loaded,total,text:week?`Through Week ${week} · ${rows.length} games · W${week} ${loaded}/${total} reports`:'No completed game reports'};}
 function renderAverageCoverage(){const c=scoreAverageCoverage(),a=accSummary(()=>true);for(const [id,before]of [['seasonAverageCoverage','accStrip'],['accuracyAverageCoverage','accuracyContent']]){let n=document.getElementById(id);if(!n){n=document.createElement('div');n.id=id;n.className='average-coverage';document.getElementById(before).before(n);}n.dataset.throughWeek=c.week;n.dataset.games=c.games;n.innerHTML=`<b>Estimated score history</b><span>${esc(c.text)}</span>${id==='accuracyAverageCoverage'&&a?`<span>Average score miss: <strong>${a.sErr.toFixed(1)} pts per team</strong></span>`:''}`;}}
 function adjustedScoreAccuracy(rows){const paired=rows.filter(r=>r.final&&r.teamScoreAdjustment&&!r.void);if(!paired.length)return '<p class="note">Saved forecasts: no completed pregame projections available.</p>';const error=mean(paired.map(r=>(Math.abs(r.teamScoreAdjustment.home-r.final.home)+Math.abs(r.teamScoreAdjustment.away-r.final.away))/2)),last=Math.max(...paired.map(r=>r.week));return '<p class="note" data-saved-average-week="'+last+'"><b>Saved projections vs actual · through Week '+last+' · '+paired.length+' finals:</b> average team error '+error.toFixed(2)+' pts.</p>';}
