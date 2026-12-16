@@ -432,6 +432,49 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
  header.top .tabs button{font-size:12px;padding:7px 0}
 }
 @media(max-width:350px){header.top .brand h1{font-size:19px}header.top #tabs button{font-size:11px;padding-inline:0;min-width:0}}
+</style><style>#returningPlayers,#tab-week .updates,#tab-season .report{padding:8px;text-align:center}
+#returningPlayers h3{margin:4px}
+#returningPlayers .note,#tab-week .updates .note,#engineCheck .note{display:block;font:500 13px/1.45 system-ui;margin:6px auto;max-width:55ch}
+#returningPlayers label{display:flex;justify-content:center;gap:8px;align-items:center;font-weight:700}
+#returningPlayers select{max-width:76%;min-height:42px}
+#returningPlayers summary,.updates summary,#engineCheck summary{font:700 14px/1.4 system-ui;color:#f5d592;padding:10px 0;cursor:pointer}
+#tab-week .updates{padding:0;margin:2px auto}
+#tab-week .updates summary{padding:7px 0}
+#returnComparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:9px}
+#returnComparison article{border:1px solid #47604f;border-radius:12px;padding:9px 6px;background:#0c1e16;font:600 13px/1.45 system-ui;color:#cfded4;align-self:start}
+#returnComparison h4{margin:0;color:white;font:800 17px/1.3 system-ui}
+#returnComparison table{table-layout:fixed;margin:6px 0;width:100%;border-collapse:collapse}
+#returnComparison :is(td,th){font:700 13px/1.25 system-ui;text-align:center;padding:6px 1px;white-space:normal;border:0;text-transform:none;letter-spacing:0}
+#returnComparison tr:nth-child(even),#tab-season .report tbody tr:nth-child(even){background:#ffffff09}
+#returnComparison th:first-child{width:46%}
+#returnComparison td{font-size:15px;color:white;font-variant-numeric:tabular-nums}
+#returnComparison thead th,#returnComparison strong{color:#ffdd97}
+#tab-season .report>summary{display:block;text-align:center;padding:8px 0;line-height:1.2;cursor:pointer}
+#tab-season .report>summary:before{content:'▸ ';color:#ebcc86}
+#tab-season .report[open]>summary:before{content:'▾ '}
+#tab-season .report>summary small{display:block;margin:4px auto;font:600 13px/1.3 system-ui;letter-spacing:0;text-transform:none}
+#tab-season .report>div{padding:0!important}
+#tab-season .report table.data{width:100%;min-width:0;table-layout:fixed}
+#tab-season .report table.data :is(td,th){white-space:normal;text-align:center;padding:8px 1px;letter-spacing:0;font:700 14px/1.25 system-ui;font-variant-numeric:tabular-nums}
+#tab-season .report table.data th{color:#f6d58f;font-size:13px;text-transform:none}
+#allGames h4{margin:12px auto 2px;font-size:17px;color:#ffdc96}
+#allGames .ti{display:flex;justify-content:center;align-items:center;gap:4px}
+#tab-season #allGames td:last-child{color:#ffdc96;background:#ffffff08}
+#accTable .note{display:block;font:600 12px/1.4 system-ui}
+@media(max-width:680px){
+ #tab-season :is(#engineCheck,#accTable) table.data,#tab-season :is(#engineCheck,#accTable) tbody{display:block}
+ #tab-season :is(#engineCheck,#accTable) thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #tab-season :is(#engineCheck,#accTable) tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0d2119;border:1px solid #456350;border-radius:10px;margin:6px 0;overflow:hidden}
+ #tab-season :is(#engineCheck,#accTable) tbody td{border:none;padding:5px 2px}
+ #tab-season :is(#engineCheck,#accTable) tbody td:nth-child(-n+2){background:#234333;display:grid;align-content:center}
+ #tab-season :is(#engineCheck,#accTable) tbody td:first-child{grid-column:span 2;color:#ffdda1}
+ #tab-season #accTable tbody tr{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #tab-season #accTable tbody td:nth-child(2){grid-column:span 2}
+ #tab-season .report td[data-label]:before{content:attr(data-label);display:block;color:#c6d7cb;font:600 12px/1.35 system-ui}
+ #tab-season #engineCheck tbody td:nth-child(2){font-size:13px}
+ #tab-season #engineCheck tbody td.blank{display:none}
+}
+@media(max-width:360px){#tab-season #allGames table.data td{font-size:12px}#allGames .ti{gap:2px}}
 </style></head>
 <body><div class="myp-demo-banner"><strong>DEMO</strong><span>Practice mode · Full download after purchase</span></div><div class="myp-demo-watermark" aria-hidden="true">DEMO</div>
 
@@ -445,7 +488,7 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.7</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.8</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
@@ -455,7 +498,7 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
       <button class="btn ghost" id="healthRefresh">Refresh Data</button><button class="btn ghost" id="liveBtn">Live forecast</button>
       <span class="status" id="runStatus"></span>
     </div>
-    <p class="note" id="dataFreshness"></p><div class="strip" id="wkStrip"></div>
+    <details class="updates"><summary id="updateLabel" aria-live="polite">Update details</summary><p class="note" id="dataFreshness"></p></details><div class="strip" id="wkStrip"></div>
     <div class="list" id="weekList"></div>
   </section>
 
@@ -467,9 +510,9 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
     <div class="strip" id="accStrip"></div>
     <div class="tbl" style="background:var(--surface);border:1px solid var(--line);border-radius:10px" id="standings"></div>
     <details class="sec"><summary>How reliable each confidence level is <small>backtest, Wk 3 on</small></summary><div id="confRel" style="padding:8px 12px"></div></details>
-    <details class="sec"><summary>Engine check <small>v1, v2, v4.2 and simple baselines</small></summary><div id="engineCheck" style="padding:8px 12px"></div></details>
-    <details class="sec"><summary>Projected vs actual, by week <small>every game already played</small></summary><div class="tbl" id="accTable"></div></details>
-    <details class="sec"><summary>Every remaining game <small id="remCount"></small></summary><div id="allGames" style="padding:8px 12px"></div></details>
+    <details class="sec report"><summary>Engine check <small>Winner accuracy by method</small></summary><div id="engineCheck" style="padding:8px 12px"></div></details>
+    <details class="sec report"><summary>Projected vs actual, by week <small>Average errors in points · Within 7 counts margin errors of 7 or less</small></summary><div class="tbl" id="accTable"></div></details>
+    <details class="sec report"><summary>Every remaining game <small id="remCount"></small></summary><div id="allGames" style="padding:8px 12px"></div></details>
   </section>
 
   <section id="tab-teams" hidden>
@@ -1055,7 +1098,18 @@ function renderReturningPlayers(){
  const cutoff=Math.min(19,Math.max(0,...DONE.filter(g=>Date.parse(g.utc)<Date.now()).map(g=>g.wk))+1),availability={...AVAIL,details:[...(AVAIL.details||[]),...observed]};
  RETURN_REPORT=FootballInjuryRecovery.analyze({games:G.filter(g=>Date.parse(g.utc)<Date.now()),pbox:PBOX,availability,reports:CONTRIBUTION_REPORTS},cutoff);
  const rows=RETURN_REPORT.rows.filter(r=>!RETURN_SELECTED||r.team===RETURN_SELECTED),fmt=x=>Number.isFinite(x)?x.toFixed(1):'—';
- host.innerHTML=`<h3>Returning from injury</h3><p class="note">Supporting information only · no added score or player-rating adjustment. Compare a player's earlier baseline with observed return performance. A decline after injury does not prove the injury caused it.</p><label>Team <select id="returnTeam"><option value="">All teams</option>${TEAMS.slice().sort((a,b)=>T[a][0].localeCompare(T[b][0])).map(t=>`<option value="${t}"${RETURN_SELECTED===t?' selected':''}>${esc(T[t][0])}</option>`).join('')}</select></label><details><summary>View before / after comparisons · ${rows.length} role samples</summary><div class="tbl"><table class="mini" id="returnComparison"><tr><th>Player / injury</th><th>Before</th><th>After return</th></tr>${rows.map(r=>`<tr><td>${esc(r.name)} · ${ab(r.team)}<br>${r.role} · W${r.absenceEndWeek} ${esc(r.injury)}<br>${r.preGames} before / ${r.postGames} recent return games<br>${r.qualified?r.phase:'Limited sample'}</td><td>${fmt(r.beforeYards)} yards/game<br>${fmt(r.beforeWorkload)} ${r.workloadLabel}/game<br>${fmt(r.beforeEfficiency)} yards/opportunity</td><td>${fmt(r.afterYards)} yards/game<br>${fmt(r.afterWorkload)} ${r.workloadLabel}/game<br>${fmt(r.afterEfficiency)} yards/opportunity<br>${r.beforeYards>0?Math.round((r.afterYards/r.beforeYards-1)*100)+'% vs baseline':''}</td></tr>`).join('')||'<tr><td colspan="3">No source-linked return history with comparable appearances in this selection.</td></tr>'}</table></div></details><details><summary>Sources, samples and limits</summary><p class="note">Archive: ${esc(AVAIL.source||'Historical reports')}, dated ${esc(AVAIL.asOf||'unavailable')}. New dated pregame Out reports are retained separately while open; they are reported statuses, not final inactive lists. No injury is inferred solely from a missing stat line.</p><p class="note">Before uses up to five same-role appearances before the injury episode; after uses up to three observed return appearances. Attempts, carries and receptions are workload measures, not snap counts. Receiving targets and comparable OL/defensive/kicking production are unavailable here. Missing history stays unknown. Actual stats are preserved; these observations do not automatically change projected scores.</p></details>`;
+ host.innerHTML=`<h3>Returning from injury</h3><p class="note">Compare recent games before and after injury. Changes may have other causes and do not affect ratings or projections.</p><label>Team <select id="returnTeam"><option value="">All teams</option>${TEAMS.slice().sort((a,b)=>T[a][0].localeCompare(T[b][0])).map(t=>`<option value="${t}"${RETURN_SELECTED===t?' selected':''}>${esc(T[t][0])}</option>`).join('')}</select></label><details ${RETURN_SELECTED?'open':''}><summary>Before and after · ${rows.length} role samples</summary><div id="returnComparison">${rows.map(r=>{
+ const delta=r.beforeYards>0&&Number.isFinite(r.afterYards)?Math.round((r.afterYards/r.beforeYards-1)*100):null;
+ const stat=(label,b,a)=>`<tr><th scope="row">${label}</th><td>${fmt(b)}</td><td>${fmt(a)}</td></tr>`;
+ return `<article><h4>${esc(r.name)} · ${ab(r.team)}</h4>${esc(r.role)} · W${r.absenceEndWeek} · ${esc(r.injury)}
+ <table><thead><tr><th>Stat</th><th>Before</th><th>After</th></tr></thead><tbody>
+ <tr><th scope="row">Games played</th><td>${r.preGames}</td><td>${r.postGames}</td></tr>
+ ${stat("Yards / game",r.beforeYards,r.afterYards)}
+ ${stat(esc(r.workloadLabel[0].toUpperCase()+r.workloadLabel.slice(1))+' / game',r.beforeWorkload,r.afterWorkload)}
+ ${stat("Yards / opportunity",r.beforeEfficiency,r.afterEfficiency)}</tbody></table>
+ <strong>${delta===null?'':(delta>0?'+':'')+delta+'% yards/game · '}${r.qualified?esc(r.phase):'Limited sample'}</strong></article>`;
+}).join('')||'No comparable return games for this team.'}</div></details>
+<details><summary>Sources, samples and limits</summary><p class="note">Archive: ${esc(AVAIL.source||'Historical reports')}, dated ${esc(AVAIL.asOf||'unavailable')}. New dated pregame Out reports are retained separately while open; they are reported statuses, not final inactive lists. No injury is inferred solely from a missing stat line.</p><p class="note">Before uses up to five same-role appearances before the injury episode; after uses up to three observed return appearances. Attempts, carries and receptions are workload measures, not snap counts. Receiving targets and comparable OL/defensive/kicking production are unavailable here. Missing history stays unknown. Actual stats are preserved; these observations do not automatically change projected scores.</p></details>`;
  document.getElementById('returnTeam').onchange=e=>{RETURN_SELECTED=e.target.value;renderReturningPlayers();};
 }
 
@@ -1751,13 +1805,19 @@ function renderSeason(){
       ${(()=>{ const y=myRecord(g=>g.wk>=2); return y.n?`<tr><td>Your picks (gut)</td><td class="n">${y.hits}/${y.n} (${Math.round(100*y.hits/y.n)}%)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>`:''; })()}
       <tr><td>Always pick home team</td><td class="n">${c.home}/${c.n} (${Math.round(100*c.home/c.n)}%)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
       <tr><td>Better point differential</td><td class="n">${c.pd}/${c.n} (${Math.round(100*c.pd/c.n)}%)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr></tbody></table></div>
-      <div class="note" style="margin-top:6px"><b>Calibration v1:</b> ${cal(c.v1)}<br><b>Calibration app:</b> ${cal(c.v2)}<br><b>Calibration v4.2 as written:</b> ${cal(c.s42)}</div>
+      <details><summary>Method details</summary><div class="note" style="margin-top:6px"><b>Calibration v1:</b> ${cal(c.v1)}<br><b>Calibration app:</b> ${cal(c.v2)}<br><b>Calibration v4.2 as written:</b> ${cal(c.s42)}</div>
       <div class="note" style="margin-top:6px">The app gives v4.2 the weight that would have scored best on earlier weeks (now ${Math.round(c.W*100)}%). Its percentages run too high as written, so its weight stays low until its record earns more. Head-to-head history before 2026 and Yahoo benchmark data aren't in the app yet.</div>
-      <div class="note" style="margin-top:6px">${c.n} games is a small sample; differences of a game or two are noise.</div>`; }
+      <div class="note" style="margin-top:6px">${c.n} games is a small sample; differences of a game or two are noise.</div></details>`; }
+  for(const [id,labels] of [['engineCheck',['','Correct','Brier','Margin miss','Total miss']],['accTable',['','Correct','Score','Margin','Total','Within 7']]]){
+   document.querySelectorAll('#'+id+' tbody tr').forEach(row=>Array.from(row.cells).forEach((cell,i)=>{
+    if(labels[i])cell.dataset.label=labels[i];
+    if(cell.textContent.trim()==='—')cell.classList.add('blank');
+   }));
+  }
   const fw=[...new Set(FUT.map(g=>g.wk))].sort((a,b)=>a-b);
-  document.getElementById('remCount').textContent=FUT.length+' games · adjusted scores; original win %';
-  document.getElementById('allGames').innerHTML=fw.map(w=>`<div class="note" style="margin:8px 0 4px;font-family:var(--f-display);font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)">Week ${w}</div><table class="data"><tbody>${FUT.filter(g=>g.wk===w).map(g=>{ const p=PROJ[g.id]; const fav=p.margin>=0?g.h:g.a;
-    return `<tr><td><span class="ti">${badge(g.a,24)}${ab(g.a)} ${p.teamScoreAdjustment?.away??p.sa}</span> @ <span class="ti">${badge(g.h,24)}${ab(g.h)} ${p.teamScoreAdjustment?.home??p.sh}</span></td><td class="n">${ab(fav)} ${(Math.max(p.wp,1-p.wp)*100).toFixed(0)}%</td></tr>`; }).join('')}</tbody></table>`).join('');
+  document.getElementById('remCount').textContent=FUT.length+' games · Adjusted scores · Original win %';
+  document.getElementById('allGames').innerHTML=fw.map(w=>`<h4>Week ${w}</h4><table class="data"><thead><tr><th>Away</th><th>Home</th><th>Favorite</th></tr></thead><tbody>${FUT.filter(g=>g.wk===w).map(g=>{ const p=PROJ[g.id]; const fav=p.margin>=0?g.h:g.a;
+    return `<tr><td><span class="ti">${badge(g.a,24)}${ab(g.a)} ${p.teamScoreAdjustment?.away??p.sa}</span></td><td><span class="ti">${badge(g.h,24)}${ab(g.h)} ${p.teamScoreAdjustment?.home??p.sh}</span></td><td class="n">${ab(fav)} ${(Math.max(p.wp,1-p.wp)*100).toFixed(0)}%</td></tr>`; }).join('')}</tbody></table>`).join('');
 }
 
 /* ---------- TEAMS ---------- */
@@ -1938,7 +1998,12 @@ function applySummary(g,j){const result=FootballFeeds.parseSummary(j,g);Object.a
 let RESULT_BUSY=null;
 function syncResultSets(){DONE.splice(0,DONE.length,...G.filter(g=>g.hs!=null));FUT.splice(0,FUT.length,...G.filter(g=>g.hs==null));ACT=DONE;}
 function saveResultCache(){syncResultSets();try{localStorage.setItem('myp-results-v432',JSON.stringify({season:new Date(G[0].utc).getUTCFullYear(),checkedAt:new Date().toISOString(),games:G.filter(g=>g.liveStats||g.liveSnapshot),pbox:PBOX}));DATA.resultsCacheFailed=false;}catch(e){DATA.resultsCacheFailed=true;}saveScoring();saveContributions();}
-function renderResultCoverage(wk){let n=document.getElementById('resultsCoverage');if(!n){n=document.createElement('div');n.id='resultsCoverage';n.className='note';document.getElementById('dataFreshness').after(n);}const prev=G.filter(g=>g.wk===wk-1),loaded=prev.filter(g=>g.hs!=null).length;const missing=prev.filter(g=>g.hs==null&&Date.parse(g.utc)<Date.now()).length;n.textContent=wk===1?'Baseline: prior-season data':`Model inputs · Week ${wk-1}: ${loaded}/${prev.length} completed game reports${missing?' · '+missing+' result(s) not loaded yet':''}${DATA.resultsCacheFailed?' · Updates not saved on this device':''}${DATA.resultsIssue?' · Some result feeds unavailable':''}`;n.title=DATA.resultsIssue||'Only completed games with validated box scores enter team/player calculations. Live scores never train the model.';}
+function updateLabel(){
+ const msg=document.getElementById('dataFreshness').textContent,coverage=document.getElementById('resultsCoverage')?.textContent||'';
+ const warning=/unavailable|not loaded|not saved|failed|refresh needed|retained|incomplete|missing|blocked|error/i;
+ document.getElementById('updateLabel').textContent=/injury refresh unavailable|refresh needed/i.test(msg)?'Injury update needed · Details':warning.test(coverage)?'Check game reports · Details':warning.test(msg)?'Partial update · Details':/checking|updating|refreshing/i.test(msg)?'Updating…':'Update details';
+}
+function renderResultCoverage(wk){let n=document.getElementById('resultsCoverage');if(!n){n=document.createElement('div');n.id='resultsCoverage';n.className='note';document.getElementById('dataFreshness').after(n);}const prev=G.filter(g=>g.wk===wk-1),loaded=prev.filter(g=>g.hs!=null).length;const missing=prev.filter(g=>g.hs==null&&Date.parse(g.utc)<Date.now()).length;n.textContent=wk===1?'Baseline: prior-season data':`Model inputs · Week ${wk-1}: ${loaded}/${prev.length} completed game reports${missing?' · '+missing+' result(s) not loaded yet':''}${DATA.resultsCacheFailed?' · Updates not saved on this device':''}${DATA.resultsIssue?' · Some result feeds unavailable':''}`;n.title=DATA.resultsIssue||'Only completed games with validated box scores enter team/player calculations. Live scores never train the model.';updateLabel();}
 async function refreshResults(season,week){
  if(RESULT_BUSY)return RESULT_BUSY;
  RESULT_BUSY=(async()=>{let count=0,trainingChanged=false;const issues=[],selected=+document.getElementById('wkSel').value||week;
@@ -1961,7 +2026,7 @@ function healthNotice(message=''){
  const when=new Date(HEALTH.reportAt||HEALTH.checkedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
  const node=document.getElementById('dataFreshness');
  node.textContent=message||('Week '+CUR_WEEK+' · '+(fresh?'Injuries '+when:'Saved injuries — refresh needed'));
- HEALTH.refreshFailed=!!HEALTH.refreshError;document.querySelectorAll('.game-update').forEach(el=>{const g=G.find(x=>x.id===el.dataset.game);if(g)el.innerHTML=gameUpdate(g);});
+ updateLabel(); HEALTH.refreshFailed=!!HEALTH.refreshError;document.querySelectorAll('.game-update').forEach(el=>{const g=G.find(x=>x.id===el.dataset.game);if(g)el.innerHTML=gameUpdate(g);});
  node.title='Source: '+(HEALTH.source||'saved')+'. Unlisted players remain unverified. Practice is included only when explicitly reported within 48 hours; individual update dates are shown.';
  document.getElementById('asof').textContent='Week '+(+document.getElementById('wkSel').value||CUR_WEEK);
 }
