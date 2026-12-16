@@ -987,9 +987,32 @@ nav button.active{background:linear-gradient(color-mix(in srgb,var(--accent) 16%
 #weekRows button:hover{outline:1px solid var(--mint);outline-offset:-2px}
 @media(max-width:480px){header h1{font-size:clamp(20px,6.6vw,28px)}header h1 em:before{content:'\A';white-space:pre}.league{font-size:12px}}
 main .search-label select{background:var(--card);color:var(--text)}
-</style><link rel="stylesheet" href="../myp-demo.css?v=1"><script defer src="../myp-demo.js?v=1"></script></head>
+</style><link rel="stylesheet" href="../myp-demo.css?v=1"><script defer src="../myp-demo.js?v=1"></script><style>
+#teams h2,#teamNote,#teamList .note,#teamList th,#teamList td{text-align:center}
+#teamNote{margin:6px auto 10px;max-width:68ch;text-wrap:balance}
+#teamList{align-items:start;gap:9px}
+#teamList .card{padding:10px;margin-bottom:8px;container-type:inline-size}
+#teamList .team-card-head{justify-content:center;gap:12px;line-height:1.2;text-align:center}
+#teamList .team-card-head b{gap:6px}
+#teamList .rating{font-size:21px;white-space:nowrap;border-left:1px solid var(--line);padding-left:12px}
+#teamList .rating small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+#teamList .note{font-size:12px;line-height:1.3;margin:5px 0 7px;text-wrap:balance}
+#teamList .stats-grid{gap:1px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+#teamList .stats-grid div{border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:5px 1px;text-align:center;font-size:14px;font-weight:700;line-height:1.2}
+#teamList .stats-grid small{font-size:11px;font-weight:400}
+#teamList .team-more{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#teamList details{min-width:0;margin:0}
+#teamList details[open]{grid-column:1/-1}
+#teamList summary{padding:6px 2px;text-align:center;font-size:12px;color:var(--mint);border-radius:6px;background:var(--bg);font-weight:700;line-height:1.5}
+#teamList summary:hover{background:var(--line)}
+@container(min-width:410px){
+ #teamList .stats-grid div{flex-direction:row;gap:6px;padding:8px 0}
+ #teamList .stats-grid small{font-size:12px}
+}
+@media(min-width:900px){#teamList .card{margin-bottom:0}}
+</style></head>
 <body><div class="myp-demo-banner"><a class="market-return" href="../index.html">← Back to AMB Marketplace</a><strong>DEMO</strong><span>© Ace My Business · Practice picks stay in this browser</span></div><div aria-hidden="true" class="myp-demo-watermark">DEMO</div>
-<header><div><h1>MIND YOUR <em>PICKS</em><span class="sport-title"> BASEBALL</span></h1><span class="league">MLB · v1.2.0</span></div></header>
+<header><div><h1>MIND YOUR <em>PICKS</em><span class="sport-title"> BASEBALL</span></h1><span class="league">MLB · v1.2.1</span></div></header>
 <nav aria-label="Main navigation">
   <button data-tab="games" class="active">Games</button><button data-tab="season">Season</button><button data-tab="teams">Teams</button><button data-tab="players">Players</button><button data-tab="accuracy">Accuracy</button>
 </nav>
@@ -3308,7 +3331,7 @@ return {VERSION,round,baselines,derive,adjust,validate,metrics};});
       .filter((t) => !filter || t.id === filter)
       .sort((a, b) => E.strength(model, b.id) - E.strength(model, a.id));
     $("teamNote").textContent =
-      "MYP strength /100 · fitted from prior regular-season results. Team statistics use " +
+      "50 is about league average. Strength measures overall performance, not win probability. Recent regular-season runs scored and allowed carry more weight, adjusted for opponents and home field. Stats from " +
       D.statsSeason +
       ".";
     $("teamList").innerHTML = teams
@@ -3320,13 +3343,13 @@ return {VERSION,round,baselines,derive,adjust,validate,metrics};});
           '<article class="card"><div class="team-card-head"><b>' +
           badge(t.id) +
           esc(t.name) +
-          '</b><span class="rating">' +
+          '</b><span class="rating"><small>Strength</small>' +
           E.strength(model, t.id) +
           '/100</span></div><p class="note">' +
           esc(t.division) +
           " · " +
           esc(t.venue) +
-          " · Team stats " +
+          " · " +
           (t.statsSeason || 2026) +
           '</p><div class="stats-grid">' +
           [
@@ -3335,23 +3358,23 @@ return {VERSION,round,baselines,derive,adjust,validate,metrics};});
             ["Last 10", z.last10],
             ["Home", z.home],
             ["Away", z.away],
-            ["Runs for / allowed", fmt(z.pf) + " / " + fmt(z.pa)],
+            ["Runs for/against", fmt(z.pf) + " / " + fmt(z.pa)],
             ["Team OPS", hit.ops || "—"],
             ["ERA", pitch.era || "—"],
             ["WHIP", pitch.whip || "—"],
           ]
             .map(
               ([label, v]) =>
-                "<div><small>" + label + "</small>" + esc(v) + "</div>",
+                '<div'+(label==='Runs for/against'?' title="Average runs scored / allowed per game"':'')+'><small>'+label+'</small><span>'+esc(v)+'</span></div>',
             )
             .join("") +
-          "</div><details><summary>Recent games</summary>" +
+          "</div><div class=team-more><details><summary>Recent games</summary>" +
           teamLogs(t.id) +
-          "</details><details><summary>Home, away & day patterns</summary>" +
+          "</details><details><summary>Patterns</summary>" +
           patterns(t.id) +
-          "</details><details><summary>Roster status</summary>" +
+          "</details><details><summary>Roster</summary>" +
           availabilityHTML(t.id) +
-          "</details></article>"
+          "</details></div></article>"
         );
       })
       .join("");

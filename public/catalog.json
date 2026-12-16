@@ -353,7 +353,7 @@
     "splash": "myp-baseball-amb-splash.webp",
     "marketplace_status": "preview",
     "demo_enabled": true,
-    "version": "1.2.0",
+    "version": "1.2.1",
     "app_path": "baseball/"
   }
 ]
