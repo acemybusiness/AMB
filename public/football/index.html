@@ -371,6 +371,25 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
  #weekList .sc small{font-size:9px!important}
  #weekList .odds{font-size:10px}
 }
+</style><style>
+@media screen {
+  #weekList details.g>summary, #weekList details.g>summary * {text-shadow:none}
+  #weekList details.g>summary :is(.sub.top, .sub.top span, .tm small, .ftdc>span, .previous-results>div, .factor-summary small, .game-update, .matchup-location) {
+    font-family:system-ui,"Segoe UI",sans-serif;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:normal;
+    color:#e3eee6!important;
+  }
+  #weekList .tm small{font-size:13px}
+  #weekList .previous-results b,#weekList .factor-summary b{color:#fff;font-weight:800}
+  #weekList .ftdc>span {display:block;text-wrap:balance}
+  #weekList .factor-summary small{text-wrap:pretty}
+  @media(max-width:440px){
+    #weekList .tm small{font-size:12px}
+    #weekList .sub.top{flex-wrap:wrap}
+  }
+}
 </style></head>
 <body><div class="myp-demo-banner"><strong>DEMO</strong><span>Practice mode · Full download after purchase</span></div><div class="myp-demo-watermark" aria-hidden="true">DEMO</div>
 
@@ -384,7 +403,7 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.5</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.6</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
