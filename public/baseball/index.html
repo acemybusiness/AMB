@@ -1010,9 +1010,51 @@ main .search-label select{background:var(--card);color:var(--text)}
  #teamList .stats-grid small{font-size:12px}
 }
 @media(min-width:900px){#teamList .card{margin-bottom:0}}
+</style><style>#games :is(#seasonNote,.kpis),#freshness{text-align:center;font-weight:600;text-wrap:pretty}
+#gameList{gap:12px;font:600 14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#gameList article{min-width:0;container-type:inline-size;padding:12px}
+#gameList .game-top{font-size:13px;color:#edf5ff;gap:6px;align-items:center}
+#gameList .game-top span:last-child{color:#a6daff;font-size:12px;text-align:right}
+#gameList .venue{font-size:12px;color:#ceddf0;text-align:center;text-wrap:balance}
+#gameList .matchup{grid-template-columns:1fr 1fr;position:relative;gap:8px}
+#gameList .team-side{text-align:center}
+#gameList .side-label{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#acc9ec}
+#gameList .team-name{flex-flow:column;justify-content:center;align-items:center;gap:2px}
+#gameList .team-fullname{font:800 clamp(14px,4cqi,18px)/1.16 system-ui,sans-serif;text-wrap:balance;min-height:2.32em;display:grid;align-content:center;hyphens:none;flex-basis:auto}
+#gameList .team-meta{font-size:12px;color:#cfdef3;margin:2px 0}
+#gameList .team-strength{font-weight:750;font-size:13px;color:var(--mint)}
+#gameList .score{position:absolute;top:5px;left:50%;transform:translateX(-50%);font:800 24px/1.1 system-ui,sans-serif;color:#fff3d6;white-space:nowrap}
+#gameList .score small{font:750 10px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;color:#ffd1be}
+#gameList .score.versus{top:25px;color:var(--muted);font-size:14px}
+#gameList .context{margin:9px 0 6px;text-align:center;color:#d2e4fb;font-size:13px;text-wrap:balance}
+#gameList .chance{display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;margin:10px 0 4px;font-size:13px}
+#gameList .chance b{font-size:12px;color:#ffceaf;text-align:center}
+#gameList .bar{height:9px;gap:2px}
+#gameList .bar span:first-child{background:#75c8ff}
+#gameList .bar span:last-child{background:#ffa38b}
+#gameList .choice{border:1px solid #425976;background:#09162b;border-radius:12px;margin:9px 0;padding:7px;text-align:center}
+#gameList .choice strong{display:block;color:#ffcfad;font-size:16px;margin-bottom:6px}
+#gameList .pick-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gameList .pick{min-height:44px;padding:6px 3px;font-size:15px;font-weight:800;border-radius:8px;background:#203957;border-color:#6586ac;color:white}
+#gameList .pick:enabled:hover{border-color:#fff}
+#gameList .pick.selected{background:#ffae91;color:#1d1723;opacity:1}
+#gameList .compare{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;font-size:13px;text-wrap:balance;line-height:1.38}
+#gameList .compare>div{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:4px}
+#gameList .compare small,#gameList .pair-note{display:block;font-size:12px;color:#c1d5ef}
+#gameList .pair-note{text-align:center;margin:6px 0}
+#gameList .compare .days{color:#a6daff;font-size:12px}
+#gameList :is(.reason,.details){margin:0;padding:0;border-top:1px solid var(--line)}
+#gameList summary{font-size:14px;font-weight:700;color:#b2dcff;padding:10px 2px;line-height:1.4}
+#gameList .update{margin:0;padding-top:7px;text-align:center;color:#bfd2eb;font-size:12px}
+#gameList .compare+.reason{margin-top:9px}
+@container(max-width:320px){
+ #gameList .team-meta{font-size:11px}
+ #gameList .chance{font-size:12px}
+ #gameList .score{font-size:20px}
+}
 </style></head>
 <body><div class="myp-demo-banner"><a class="market-return" href="../index.html">← Back to AMB Marketplace</a><strong>DEMO</strong><span>© Ace My Business · Practice picks stay in this browser</span></div><div aria-hidden="true" class="myp-demo-watermark">DEMO</div>
-<header><div><h1>MIND YOUR <em>PICKS</em><span class="sport-title"> BASEBALL</span></h1><span class="league">MLB · v1.2.1</span></div></header>
+<header><div><h1>MIND YOUR <em>PICKS</em><span class="sport-title"> BASEBALL</span></h1><span class="league">MLB · v1.2.2</span></div></header>
 <nav aria-label="Main navigation">
   <button data-tab="games" class="active">Games</button><button data-tab="season">Season</button><button data-tab="teams">Teams</button><button data-tab="players">Players</button><button data-tab="accuracy">Accuracy</button>
 </nav>
@@ -2778,12 +2820,6 @@ return {VERSION,round,baselines,derive,adjust,validate,metrics};});
     p.adjusted=B.adjust(g,p,correctionsFor(g));
     return p;
   }
-  function scoreHTML(g,p){
-    const saved=S.track[g.id],x=saved?.adjusted||(!saved&&g.state!=='final'?p?.adjusted:null);
-    const projected=x?x.sa+'–'+x.sh:'Not captured';
-    const actual=g.state==='final'?g.as+'–'+g.hs:'Pending';
-    return '<div class="score-review"><div>Projected<strong>'+projected+'</strong></div><div>Actual<strong>'+actual+'</strong></div></div>';
-  }
   function capture() {
     if (blocked) return;
     for (const g of D.games) {
@@ -2829,15 +2865,15 @@ return {VERSION,round,baselines,derive,adjust,validate,metrics};});
     if (!p) return "No prior result loaded";
     const z = E.side(p, team);
     return (
-      (z.win ? "Won " : "Lost ") +
+      (z.pf===z.pa ? "Tied " : z.win ? "Won " : "Lost ") +
       z.pf +
       "–" +
       z.pa +
       " " +
       (z.home ? "vs. " : "@ ") +
-      name(z.opp) +
+      short(z.opp) +
       " · " +
-      p.day
+      stampDay(p.day)
     );
   }
   function restText(r) {
@@ -2871,143 +2907,55 @@ return {VERSION,round,baselines,derive,adjust,validate,metrics};});
       summary.l +
       " · " +
       D.statsSeason +
-      ' baseline</div><div class="team-strength">Strength ' +
+      ' record</div><div class="team-strength">Strength ' +
       E.strength(m, team) +
       "/100</div></div>"
     );
   }
   function gameCard(g) {
-    const p = projections[g.id],
-      locked =
-        S.locks[g.id] || Date.parse(g.utc) <= Date.now() || g.state !== "pre";
-    const shown =
-      g.state === "final" || g.state === "live"
-        ? { a: g.as, h: g.hs }
-        : p
-          ? { a: (S.track[g.id]?.adjusted||p.adjusted||p).sa, h: (S.track[g.id]?.adjusted||p.adjusted||p).sh }
-          : null;
-    const prediction = p
-      ? short(p.fav) + " " + percent(p.prob)
-      : "No exhibition forecast";
-    const note =
-      g.state === "final"
-        ? "Official final · archive"
-        : g.state === "live"
-          ? "Live score"
-          : g.state === "pre"
-            ? "Projected"
-            : "Pending";
-    const q = p || { rh: E.rest(D.games, g.h, g), ra: E.rest(D.games, g.a, g) };
-    const pick = S.picks[g.id]?.team;
-    return (
-      '<article class="card" data-game="' +
-      g.id +
-      '"><div class="game-top"><span>' +
-      esc(
-        g.tbd ? stampDay(g.day) : et(g.utc, {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-        }),
-      ) +
-      (g.tbd ? " · time TBD" : " ET") +
-      "</span><span>" +
-      esc(g.status) +
-      '</span></div><p class="venue">' +
-      esc(name(g.a)) +
-      " @ " +
-      esc(name(g.h)) +
-      " · " +
-      esc(g.venue) +
-      (g.doubleheader ? " · Doubleheader game " + g.gameNumber : "") +
-      '</p><div class="matchup">' +
-      teamSide(g.a, g, p, false) +
-      '<div class="score"><small>' +
-      note +
-      "</small>" +
-      (shown ? shown.a + "–" + shown.h : "—") +
-      "</div>" +
-      teamSide(g.h, g, p, true) +
-      '</div>' + scoreHTML(g,p) + '<div class="two"><div class="prior">' +
-      esc(prior(g.a, g)) +
-      '<br><span class="rest">' +
-      restText(q.ra) +
-      '</span></div><div class="prior">' +
-      esc(prior(g.h, g)) +
-      '<br><span class="rest">' +
-      restText(q.rh) +
-      '</span></div></div><div class="two game-starters"><div><strong>Probable pitcher</strong>' +
-      esc(g.pa?.name || "Not announced") +
-      '</div><div class="text-right"><strong>Probable pitcher</strong>' +
-      esc(g.ph?.name || "Not announced") +
-      '</div></div><div class="pick-row"><span class="tag">' +
-      esc(prediction) +
-      '</span><span class="pick-label">My pick</span><div class="pick-buttons">' +
-      [g.a, g.h]
-        .map(
-          (t) =>
-            '<button class="pick ' +
-            (pick === t ? "selected" : "") +
-            '" data-pick="' +
-            t +
-            '" data-game="' +
-            g.id +
-            '" aria-pressed="' +
-            (pick === t) +
-            '" ' +
-            (locked || blocked ? "disabled" : "") +
-            ">" +
-            esc(short(t)) +
-            "</button>",
-        )
-        .join("") +
-      "</div></div>" +
-      (p
-        ? '<div class="bar"><span style="width:' +
-          (1 - p.wp) * 100 +
-          '%">' +
-          percent(1 - p.wp) +
-          '</span><span style="width:' +
-          p.wp * 100 +
-          '%">' +
-          percent(p.wp) +
-          "</span></div>"
-        : "") +
-      '<details class="reason"><summary>My reason · optional</summary><textarea data-reason="' +
-      g.id +
-      '" maxlength="500" aria-label="Reason for ' +
-      esc(name(g.a)) +
-      " at " +
-      esc(name(g.h)) +
-      '" ' +
-      (locked || blocked ? "disabled" : "") +
-      ">" +
-      esc(S.reasons[g.id] || "") +
-      '</textarea></details><details class="details"><summary>Matchup details & lineups</summary>' +
-      matchupDetails(g, p) +
-      '<button class="detail-button" data-detail="' +
-      g.id +
-      '">Update lineup & weather</button><div id="detail-' +
-      g.id +
-      '">' +
-      detailHTML(g) +
-      '</div></details><div class="update">' +
-      esc(gameLabel(g)) +
-      " · Schedule checked " +
-      esc(
-        et(g.checkedAt, {
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-        }),
-      ) +
-      " ET" +
-      (locked ? " · Picks locked" : " · Saves automatically") +
-      "</div></article>"
-    );
+    const p=projections[g.id],pick=S.picks[g.id]?.team;
+    const locked=!!S.locks[g.id] || Date.parse(g.utc)<=Date.now() || g.state!=='pre';
+    const final=g.state==='final',live=g.state==='live',spring=g.type==='S';
+    const future=g.state==='pre'&&!locked;
+    const q=p||{ra:E.rest(D.games,g.a,g),rh:E.rest(D.games,g.h,g)};
+    const saved=S.track[g.id]?.adjusted;
+    const estimate=saved||p?.adjusted||p;
+    const score=(final||live)&&Number.isInteger(g.as)&&Number.isInteger(g.hs)
+      ? [final?'Final':'Live',g.as,g.hs]
+      : future&&estimate&&!spring?['Projected',estimate.sa,estimate.sh]:null;
+    const date=g.tbd?stampDay(g.day)+' · Time TBD':et(g.utc,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';
+    const check=et(g.checkedAt,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    const teams=[g.a,g.h];
+    const chance=future&&p&&!spring;
+    const away=chance?Math.round((1-p.wp)*100):0;
+    const intro=chance?`<div class="chance"><span>${esc(D.teams[g.a].abbr)} ${away}%</span><b>${away===50?'Even matchup':'Favorite · '+esc(short(p.fav))}</b><span>${esc(D.teams[g.h].abbr)} ${100-away}%</span></div>
+      <div class="bar" aria-hidden="true"><span style="width:${away}%"></span><span style="width:${100-away}%"></span></div>`
+      :spring&&future?'<p class="context">Spring training · You can make a pick. Projections start in the regular season.</p>'
+      :(final||live)&&saved?`<p class="context">Pregame projection · ${saved.sa}–${saved.sh}</p>`:'';
+    const actions=locked?`<p class="context">${pick?'Your pick · '+esc(name(pick))+' · ':''}Picks locked</p>`
+      :`<div class="choice" role="group" aria-label="Pick the winner of ${esc(name(g.a))} at ${esc(name(g.h))}">
+      <strong>${blocked?'Picking unavailable':pick?'Your pick · '+esc(short(pick)):'Who’s your pick?'}</strong>
+      <div class="pick-buttons">${teams.map(t=>`<button class="pick ${pick===t?'selected':''}" data-pick="${t}" data-game="${g.id}" aria-pressed="${pick===t}" ${blocked?'disabled':''}>${pick===t?'✓ ':''}${esc(short(t))}</button>`).join('')}</div></div>`;
+    const pitchers=g.pa?.name||g.ph?.name;
+    const comparison=teams.map((t,i)=>{
+      const r=i?q.rh:q.ra,starter=i?g.ph:g.pa;
+      return `<div><div><small>${esc(D.teams[t].abbr)} · Previous game</small>${esc(prior(t,g))}</div>
+        <div class="days">${r.days===null?'':esc(restText(r))}</div>
+        <div>${pitchers?'<small>Probable pitcher</small>'+esc(starter?.name||'Not announced'):''}</div></div>`;
+    }).join('');
+    return `<article class="card" data-game="${g.id}">
+      <div class="game-top"><span>${esc(date)}</span><span>${esc(g.status)}</span></div>
+      <p class="venue">${esc(gameLabel(g))} · ${esc(g.venue)}${g.doubleheader?' · Game '+g.gameNumber:''}</p>
+      <div class="matchup">${teamSide(g.a,g,p,false)}
+      ${score?`<div class="score"><small>${score[0]}</small>${score[1]}–${score[2]}</div>`:'<div class="score versus">VS</div>'}
+      ${teamSide(g.h,g,p,true)}</div>
+      ${intro}${actions}
+      <div class="compare">${comparison}</div>
+      ${!pitchers&&future?'<p class="pair-note">Starting pitchers haven’t been announced yet.</p>':''}
+      <details class="reason"><summary>My reason · optional</summary><textarea data-reason="${g.id}" maxlength="500" aria-label="Reason for ${esc(name(g.a))} at ${esc(name(g.h))}" ${locked||blocked?'disabled':''}>${esc(S.reasons[g.id]||'')}</textarea></details>
+      <details class="details"><summary>Matchup details &amp; lineups</summary>${matchupDetails(g,p)}
+      <button class="detail-button" data-detail="${g.id}">Update lineup &amp; weather</button><div id="detail-${g.id}">${detailHTML(g)}</div></details>
+      <div class="update">Schedule checked ${esc(check)} ET${locked||blocked?'':' · Picks save automatically'}</div></article>`;
   }
   function matchupDetails(g, p) {
     const facts = [];
