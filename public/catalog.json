@@ -322,30 +322,38 @@
     "permanent_app_id": "myp-soccer",
     "name": "Mind Your Picks Soccer",
     "category": "Sports",
-    "tagline": "Your game. Your edge.",
-    "description": "Mind Your Picks Soccer for MLS. Preview the new artwork; an online demo is coming soon.",
+    "tagline": "Compare matchups. Make your picks. Track the results.",
+    "description": "Explore MLS fixtures week by week, compare players and make picks for wins, draws and playoff advancement.",
     "features": [
-      "Sport-specific Mind Your Picks app",
-      "Online demo coming soon"
+      "Weekly score projections and daily matchup details",
+      "Goalkeeper and outfield rankings",
+      "Saved picks and accuracy tracking",
+      "Refresh results and rosters online"
     ],
     "icon": "",
     "splash": "myp-soccer-amb-splash.webp",
-    "marketplace_status": "coming_soon",
-    "demo_enabled": false
+    "marketplace_status": "preview",
+    "demo_enabled": true,
+    "version": "1.2.0",
+    "app_path": "soccer/"
   },
   {
     "permanent_app_id": "myp-baseball",
     "name": "Mind Your Picks Baseball",
     "category": "Sports",
-    "tagline": "Your game. Your edge.",
-    "description": "Mind Your Picks Baseball for MLB. Preview the new artwork; an online demo is coming soon.",
+    "tagline": "Compare matchups. Make your picks. Track the results.",
+    "description": "Explore MLB series week by week, compare hitters and pitchers, and make your picks before first pitch.",
     "features": [
-      "Sport-specific Mind Your Picks app",
-      "Online demo coming soon"
+      "Weekly score projections and daily matchup details",
+      "Hitters, pitchers and bullpen workload",
+      "Saved picks and accuracy tracking",
+      "Refresh results and rosters online"
     ],
     "icon": "",
     "splash": "myp-baseball-amb-splash.webp",
-    "marketplace_status": "coming_soon",
-    "demo_enabled": false
+    "marketplace_status": "preview",
+    "demo_enabled": true,
+    "version": "1.2.0",
+    "app_path": "baseball/"
   }
 ]

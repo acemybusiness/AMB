@@ -1,6 +1,6 @@
 'use strict'
 const el = selector => document.querySelector(selector)
-const hasApp = p => p.demo_enabled && ['football/','basketball/','hockey/'].includes(p.app_path)
+const hasApp = p => p.demo_enabled && ['football/','basketball/','hockey/','baseball/','soccer/'].includes(p.app_path)
 const isReady = p => isDemo(p) || hasApp(p)
 const isDemo = p => p.permanent_app_id === 'pick-a-square-v8' && p.demo_enabled
 function add(parent, tag, value, className) {
@@ -19,6 +19,8 @@ function featureDemos(demos) {
     'pick-a-square-v8': 'Claim your favorite squares on a practice board saved in this browser.',
     'myp-football': 'Check NFL matchups and player availability, then make your weekly picks.',
     'myp-basketball': 'Compare NBA player rankings and pick the winners of tonight’s games.',
+    'myp-baseball': 'Preview MLB series, compare pitchers and hitters, and pick the winners.',
+    'myp-soccer': 'Explore upcoming MLS weeks, compare players and predict match scores.',
     'myp-hockey': 'Compare NHL goalies and skaters, then track how often your picks win.'
   }
   const key = 'amb.marketplace.lastFeatured'
