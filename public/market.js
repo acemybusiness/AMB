@@ -16,10 +16,10 @@ function featureDemos(demos) {
   if (!demos.length) return
   const hero = el('#hero')
   const descriptions = {
-    'pick-a-square-v8': 'Start a practice board, enter your name and claim your favorite squares. Your board stays in this browser.',
-    'myp-football': 'Compare NFL matchups, check player availability and make your picks for the week.',
-    'myp-basketball': 'Explore NBA matchups, compare player rankings and pick your winners for tonight’s games.',
-    'myp-hockey': 'Compare NHL goalies and skaters, pick a winner and see how your predictions stack up.'
+    'pick-a-square-v8': 'Claim your favorite squares on a practice board saved in this browser.',
+    'myp-football': 'Check NFL matchups and player availability, then make your weekly picks.',
+    'myp-basketball': 'Compare NBA player rankings and pick the winners of tonight’s games.',
+    'myp-hockey': 'Compare NHL goalies and skaters, then track how often your picks win.'
   }
   const key = 'amb.marketplace.lastFeatured'
   const choices = el('#demo-choices')
