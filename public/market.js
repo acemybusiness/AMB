@@ -23,10 +23,18 @@ function featureDemos(demos) {
   }
   const key = 'amb.marketplace.lastFeatured'
   const choices = el('#demo-choices')
-  const buttons = demos.map((p, i) => {
-    const button = add(choices, 'button', p.name.replace(/^Mind Your Picks /, ''))
-    button.onclick = () => show(i)
-    return button
+  let current = 0
+  function step(delta) {
+    show((current + delta + demos.length) % demos.length)
+  }
+  choices.querySelector('button:first-child').onclick = () => step(-1)
+  choices.querySelector('button:last-child').onclick = () => step(1)
+  hero.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      step(event.key === 'ArrowLeft' ? -1 : 1)
+    }
   })
   choices.hidden = demos.length < 2
   function show(i) {
@@ -39,7 +47,8 @@ function featureDemos(demos) {
     link.setAttribute('aria-label', 'Try demo for ' + p.name)
     hero.querySelector('img').src = p.splash
     hero.style.setProperty('--poster', 'url(' + JSON.stringify(p.splash) + ')')
-    buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+    current = i
+    el('#demo-position').textContent = (i + 1) + ' / ' + demos.length
     hero.hidden = false
     try { localStorage.setItem(key, p.permanent_app_id) } catch {}
   }

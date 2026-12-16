@@ -15,10 +15,10 @@ a:hover,summary:hover{text-decoration:underline}
 #hero img{grid-area:1/2/3/3;width:148px;height:282px;object-fit:contain;filter:drop-shadow(0 6px 12px #0006)}
 .feature-copy{align-self:end}
 #hero .offer[hidden]{display:none}
-#demo-choices:not([hidden]){align-self:start;display:flex;flex-wrap:wrap;gap:8px}
-#demo-choices button{background:#210718a8;border:1px solid #ffdda680;color:white;padding:8px 15px}
-#demo-choices button[aria-pressed=true]{background:#fff0cd;color:#410e2c;border-color:#fff0cd}
-#demo-choices button:hover{border-color:white;text-decoration:underline}
+#demo-choices:not([hidden]){align-self:start;display:flex;align-items:center;gap:14px}
+#demo-choices button{background:#210718b0;border:1px solid #ffdda6a6;color:#ffe5a5;padding:0;width:46px;height:46px;font:24px/1 system-ui,sans-serif}
+#demo-choices button:hover,#demo-choices button:focus-visible{background:#ffe5a5;color:#410e2c}
+#demo-position{font-size:14px;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:#fff0cd}
 #hero small{font-weight:800}
 h1,h2,h3{font:bold 32px/1.1 Georgia,serif;margin:5px 0}
 h1{font-size:clamp(28px,4vw,52px)}
@@ -34,7 +34,7 @@ button{font-weight:650;font-size:14px;border-radius:30px}
 button:hover,select:hover{border-color:#6d1d4d}
 button[aria-pressed=true]{background:#58153d;color:white}
 #count{padding:14px 0}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:18px;align-items:stretch}
+
 article{overflow:hidden;background:white;border:1px solid #eddde6;border-radius:18px;box-shadow:0 4px 16px #4011310c;position:relative}
 .cover{display:block;width:100%;aspect-ratio:9/14;object-fit:cover;object-position:center}
 .tag{position:absolute;top:10px;left:10px;border:1px solid #ebd2a7;background:#ffedbf;color:#3e152f;font-size:12px;font-weight:700;border-radius:20px;padding:4px 10px}
@@ -53,13 +53,14 @@ header strong{font-size:17px}header small{font-size:8px}header a{font-size:12px}
 #hero:not([hidden]){margin:14px 0;padding:16px 12px;gap:14px 10px}
 #hero img{grid-area:1/2;width:clamp(74px,25vw,128px);height:auto;aspect-ratio:1/2}
 #hero h1{font-size:clamp(23px,6.5vw,32px);text-wrap:balance}
-#demo-choices:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#demo-choices button{padding:6px 2px}
+#hero:not([hidden]){grid-template-rows:minmax(250px,auto) auto}
+.feature-copy{align-self:center}
+#demo-choices:not([hidden]){grid-column:1/-1;justify-content:center}
 #hero p{font-size:14px}
 .bar{margin:14px 0 10px;gap:6px}h2{font-size:27px}
 .controls{width:100%;gap:6px}.controls input{flex:1}
 button{font-size:13px;padding:8px 11px}
-#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
 .info{padding:10px;overflow-wrap:anywhere}.identity img{display:none}h3{font-size:18px}
 }
 @media(max-width:360px){header a{display:none}}
@@ -84,13 +85,17 @@ button{font-size:13px;padding:8px 11px}
 .splash-card .poster .cover{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;background:transparent}
 .splash-card .info{display:flex;flex-direction:column;flex:1}
 .splash-card .info:has(>.play) details{margin-top:auto}
-.splash-card .identity>div{max-width:100%}.splash-card .card-status{display:flex;justify-content:center;align-items:center;margin:0 0 12px;min-height:28px}.splash-card .tag,.myp-card.splash-card .tag{position:static;display:inline-block;transform:none;font-size:14px;padding:5px 13px}.splash-card .info{text-align:center;padding:16px}.splash-card .identity{justify-content:center;flex-direction:column;gap:8px}.splash-card .info li{text-align:left}.splash-card h3{overflow-wrap:anywhere;word-break:normal}.splash-card .identity img{display:none}.splash-card .play{margin-top:12px}@media(max-width:650px){#grid{grid-template-columns:minmax(0,1fr);gap:22px;max-width:440px;margin:auto}.splash-card .info{padding:18px 16px}.splash-card h3{font-size:24px}.splash-card .info>p,.splash-card .identity span{font-size:15px}.splash-card .play{font-size:16px;min-height:44px}.splash-card .poster{border-radius:16px 16px 0 0}}
+.splash-card .identity>div{max-width:100%}.splash-card .card-status{display:flex;justify-content:center;align-items:center;margin:0 0 12px;min-height:28px}.splash-card .tag,.myp-card.splash-card .tag{position:static;display:inline-block;transform:none;font-size:14px;padding:5px 13px}.splash-card .info{text-align:center;padding:16px}.splash-card .identity{justify-content:center;flex-direction:column;gap:8px}.splash-card .info li{text-align:left}.splash-card h3{overflow-wrap:anywhere;word-break:normal}.splash-card .identity img{display:none}.splash-card .play{margin-top:12px}@media(max-width:650px){.splash-card .info{padding:18px 16px}.splash-card h3{font-size:24px}.splash-card .info>p,.splash-card .identity span{font-size:15px}.splash-card .play{font-size:16px;min-height:44px}.splash-card .poster{border-radius:16px 16px 0 0}}
 
 /* Two complete posters per row on phones; no duplicate demo badges. */
-@media(max-width:650px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:none}.splash-card .info{padding:12px 8px}.splash-card h3,.myp-card.splash-card h3{font-size:18px;line-height:1.25}.splash-card .info>p,.splash-card .identity span{font-size:14px}.splash-card .play{font-size:15px;padding:11px 3px}.splash-card .tag{font-size:13px;padding:5px 9px}.splash-card .card-status{margin-bottom:10px}.splash-card summary{font-size:14px}.splash-card .poster{border-radius:16px 16px 0 0}}
+@media(max-width:650px){.splash-card .info{padding:12px 8px}.splash-card h3,.myp-card.splash-card h3{font-size:18px;line-height:1.25}.splash-card .info>p,.splash-card .identity span{font-size:14px}.splash-card .play{font-size:15px;padding:11px 3px}.splash-card .tag{font-size:13px;padding:5px 9px}.splash-card .card-status{margin-bottom:10px}.splash-card summary{font-size:14px}.splash-card .poster{border-radius:16px 16px 0 0}}
 
 #plans,.bar>div:first-child,#count{text-align:center}
 #plans p,.bar p,#count{font-weight:700;text-wrap:balance}
 #plans[open]{padding-bottom:10px}
 #apps .bar{flex-direction:column;justify-content:center}
 #apps nav,.controls{justify-content:center}
+
+#grid{display:flex;justify-content:center;flex-wrap:wrap;gap:18px}
+#grid .splash-card{flex:0 0 calc((100% - 54px)/4)}
+@media(max-width:958px){#grid{gap:12px}#grid .splash-card{flex-basis:calc((100% - 12px)/2);max-width:300px}}

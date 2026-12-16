@@ -7,8 +7,8 @@
 <meta name="description" content="Explore Ace My Business apps, Mind Your Picks football, basketball and hockey, and the Pick A Square demo.">
 <title>Ace My Business Marketplace</title>
 <link rel="icon" href="eb375cb768939207.png">
-<link rel="stylesheet" href="market.css?v=featured-6">
-<script defer src="market.js?v=demo-ready-8"></script>
+<link rel="stylesheet" href="market.css?v=arrows-9">
+<script defer src="market.js?v=arrows-9"></script>
 </head>
 <body>
 <header><div class="wrap"><img width="50" height="50" src="eb375cb768939207.png" alt="">
@@ -22,7 +22,11 @@
 <a class="play">Try demo</a><span class="offer" hidden><b>From $9.99 monthly or $67 yearly</b></span>
 </div>
 <img width="148" height="282" alt="">
-<div id="demo-choices" role="group" aria-label="Choose a featured demo"></div>
+<div id="demo-choices" role="group" aria-label="Choose a featured demo">
+<button type="button" aria-label="Previous featured demo">←</button>
+<span id="demo-position"></span>
+<button type="button" aria-label="Next featured demo">→</button>
+</div>
 </section>
 <details id="plans" hidden><summary>Compare Pick A Square plans</summary>
 <p>Both plans include the full app, installation and PNG exports. Purchases are coming soon.</p>
