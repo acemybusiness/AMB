@@ -88,7 +88,7 @@ function browse(rows) {
   function render() {
     for (const b of nav.children) b.setAttribute('aria-pressed', String(b.value === category))
     const term = q.value.trim().toLowerCase()
-    const shown = products.filter(p => (!category || p.category === category) &&
+    const shown = products.filter(p => (category ? p.category === category : isReady(p)) &&
       [p.name,p.description,p.tagline,p.category,...p.features].join(' ').toLowerCase().includes(term))
     shown.sort((a,b) => (order.value === 'demo' && Number(isReady(b))-Number(isReady(a))) || a.name.localeCompare(b.name))
     el('#grid').replaceChildren()
@@ -98,7 +98,7 @@ function browse(rows) {
   featureDemos(products.filter(isReady))
   el('#plans').hidden = !products.some(p => p.permanent_app_id === 'pick-a-square-v8')
   for (const name of ['', ...new Set(products.map(p => p.category).sort())]) {
-    const button = add(nav, 'button', name || 'All')
+    const button = add(nav, 'button', name || 'Demo Ready')
     button.value = name
     button.onclick = () => { category = name; render() }
   }
