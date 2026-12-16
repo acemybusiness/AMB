@@ -12,8 +12,13 @@ function add(parent, tag, value, className) {
 }
 function card(p) {
   const item = add(el('#grid'), 'article', '', p.permanent_app_id.startsWith('myp-') ? 'myp-card splash-card' : 'splash-card')
-  const cover = add(item, 'img', '', 'cover')
+  const poster = add(item, 'div', '', 'poster')
+  const cover = add(poster, 'img', '', 'cover')
   Object.assign(cover, {src:p.splash, alt:'', loading:'lazy', decoding:'async'})
+  cover.addEventListener('load', () => {
+    if (Math.abs(cover.naturalWidth / cover.naturalHeight - 9/16) > .001)
+      poster.style.setProperty('--art', 'url(' + JSON.stringify(cover.src) + ')')
+  })
   const body = add(item, 'div', '', 'info')
   if (!hasApp(p) && !isDemo(p)) {
     const status = add(body, 'div', '', 'card-status')
