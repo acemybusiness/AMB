@@ -306,7 +306,72 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
 #resultsCoverage.note{display:block;font-size:11px;text-align:center;color:#b9cdbf;margin:6px 0 10px;line-height:1.4}
 
 .average-coverage{display:grid;gap:3px;text-align:center;font-size:11px;line-height:1.4;padding:9px;margin:8px 0 12px;border:1px solid #9d8053;border-radius:9px;background:#19271f;color:#b9cdbf}.average-coverage b,.average-coverage strong{color:#e6eee8}
-</style><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="icon" type="image/svg+xml" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon-192.png?v=2"><link rel="canonical" href="https://acemybusiness.github.io/AMB/public/football/"><meta name="description" content="NFL matchups, player stats, score projections and your picks—all in one place."><meta property="og:type" content="website"><meta property="og:site_name" content="Mind Your Picks"><meta property="og:title" content="Mind Your Picks Football · Demo"><meta property="og:description" content="NFL matchups, player stats, score projections and your picks—all in one place."><meta property="og:url" content="https://acemybusiness.github.io/AMB/public/football/"><meta property="og:image" content="https://acemybusiness.github.io/AMB/public/football/share.png?v=2"><meta property="og:image:secure_url" content="https://acemybusiness.github.io/AMB/public/football/share.png?v=2"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mind Your Picks Football with a football and mint checkmark"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mind Your Picks Football"><meta name="twitter:image" content="https://acemybusiness.github.io/AMB/public/football/share.png?v=2"><link rel="stylesheet" href="../myp-demo.css?v=1"><script defer src="../myp-demo.js?v=1"></script><link rel="stylesheet" href="stadium-lux.css?v=484"></head>
+</style><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="icon" type="image/svg+xml" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon-192.png?v=2"><link rel="canonical" href="https://acemybusiness.github.io/AMB/public/football/"><meta name="description" content="NFL matchups, player stats, score projections and your picks—all in one place."><meta property="og:type" content="website"><meta property="og:site_name" content="Mind Your Picks"><meta property="og:title" content="Mind Your Picks Football · Demo"><meta property="og:description" content="NFL matchups, player stats, score projections and your picks—all in one place."><meta property="og:url" content="https://acemybusiness.github.io/AMB/public/football/"><meta property="og:image" content="https://acemybusiness.github.io/AMB/public/football/share.png?v=2"><meta property="og:image:secure_url" content="https://acemybusiness.github.io/AMB/public/football/share.png?v=2"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mind Your Picks Football with a football and mint checkmark"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mind Your Picks Football"><meta name="twitter:image" content="https://acemybusiness.github.io/AMB/public/football/share.png?v=2"><link rel="stylesheet" href="../myp-demo.css?v=1"><script defer src="../myp-demo.js?v=1"></script><link rel="stylesheet" href="stadium-lux.css?v=484"><style>
+#weekList details.g>summary{gap:7px 10px}
+#weekList .gl{margin:0;align-items:start}
+#weekList .sc{align-self:center;min-width:0;padding:8px 9px}
+#weekList .team-heading b{overflow-wrap:normal;font-size:clamp(14px,4vw,17px);white-space:nowrap}
+#weekList .tm small span{display:inline-block}
+#weekList .game-outcome{width:100%;grid-template-columns:1fr;gap:6px;margin:0;padding:0;border:0}
+#weekList .odds{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;font:bold 13px var(--f-mono)}
+#weekList .odds>span:last-child{text-align:right}
+#weekList .wpb{height:17px;border-radius:6px;overflow:hidden}
+#weekList .wpb i{font-size:0}
+#weekList .decision{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:1px 0 0;padding:7px 10px;background:#091912aa;border:1px solid #b5946277;border-radius:12px}
+#weekList .decision strong{font:700 17px var(--f-display);color:#ffe1a6;text-align:center}
+#weekList .decision button{min-height:44px;min-width:0;width:100%;max-width:220px;border-radius:9px;padding:6px 4px;border:1px solid #d7bc85;background:#223f32;color:#fff;font:700 16px var(--f-display);cursor:pointer}
+#weekList .decision button:first-of-type{justify-self:end}
+#weekList .decision button:hover:not(:disabled){border-color:white;background:#345742}
+#weekList .decision button.on{background:#ffd887;color:#1c221c;border-color:#fff1be}
+#weekList .decision button:disabled{cursor:default;opacity:.75}
+#weekList .decision button:focus-visible{outline:2px solid white;outline-offset:2px}
+#weekList .game-update,#weekList .matchup-location{margin:0;padding-top:3px}
+#weekList .previous-results,#weekList .factor-summary,#weekList .game-update,#weekList .forecast-compare{grid-column:1/-1}
+#weekList .previous-results{padding-top:4px}
+@media(min-width:820px){
+ #weekList>details.g>summary{grid-template-columns:1fr minmax(380px,46%) 1fr}
+ #weekList .matchup-location{grid-area:1/1/2/4;justify-self:center;align-self:start}
+ #weekList .sub.top{grid-area:1/1/2/4;justify-content:space-between}
+ #weekList .gl:only-child{grid-column:1/-1}
+}
+@media(max-width:819px){
+ #weekList .matchup-location{margin:-4px 0 0;padding:0}
+ #weekList .decision{grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+ #weekList .decision strong{grid-column:1/-1;grid-row:1;font-size:16px}
+ #weekList .odds{font-size:11px}
+ #weekList .model-pick .tag{font-size:10px;letter-spacing:0;padding:2px 4px}
+ #weekList .gl{max-width:100%}
+}
+@media(max-width:380px){
+ #weekList .team-heading b{font-size:12px}
+ #weekList .sc{font-size:21px;padding:6px 3px}
+ #weekList .sc small{font-size:9px}
+ #weekList .gl{gap:3px}
+}
+#weekList .game-outcome{padding-top:3px!important;margin-top:0!important}
+#weekList .tm{container-type:inline-size}
+#weekList .team-heading b{font-size:min(19px,16cqi)!important}
+#weekList .team-heading b.long-name{font-size:min(18px,13cqi)!important}
+#weekList .tm small{font-size:12px;line-height:1.26}
+#weekList .tm small span{display:block}
+#weekList .tm .hc{font-size:11px!important;line-height:1.25}
+#weekList .gl{grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr)}
+#weekList .sc small{font-size:11px!important}
+@media(max-width:440px){
+ #weekList .gl{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr)}
+ #weekList .sc{padding-inline:2px;font-size:23px}
+ #weekList .sc small{font-size:10px!important}
+ #weekList .model-pick .tag{font-size:11px!important}
+ #weekList .tm small{font-size:11px}
+ #weekList .tm .hc{font-size:10px!important}
+}
+@media(max-width:360px){
+ #weekList .gl{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr)}
+ #weekList .tm small{font-size:10px}
+ #weekList .sc small{font-size:9px!important}
+ #weekList .odds{font-size:10px}
+}
+</style></head>
 <body><div class="myp-demo-banner"><strong>DEMO</strong><span>Practice mode · Full download after purchase</span></div><div class="myp-demo-watermark" aria-hidden="true">DEMO</div>
 
 <header class="top">
@@ -319,7 +384,7 @@ details.g .wpb i{box-shadow:inset 0 0 0 1px #ffffffb3}details.g .chip[data-t]{bo
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.4</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.5</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
@@ -1229,7 +1294,9 @@ function myPickRow(g,p){ const mp=myPick(g), done=g.hs!=null;
   if(done){ if(!mp) return ''; const w=g.hs>g.as?g.h:g.as>g.hs?g.a:null, app=p.margin>=0?g.h:g.a;
     return `<div class="mp">My Picks <span class="tag ${!w?'':mp===w?'hit':'miss'}">${ab(mp)}${!w?' · tie':mp===w?' ✓':' ✗'}</span>${mp!==app?'<span>· went against the app</span>':''}</div>`; }
   const app=p.margin>=0?g.h:g.a;
-  return `<div class="mp">My Picks <button class="chip${mp===g.a?' on':''}" data-mp="${g.id}" ${pickLocked(g)?'disabled':''} data-t="${g.a}">${ab(g.a)}</button><button class="chip${mp===g.h?' on':''}" data-mp="${g.id}" ${pickLocked(g)?'disabled':''} data-t="${g.h}">${ab(g.h)}</button>${mp&&mp!==app?'<span>· vs app</span>':''}</div>`; } const BLENDGRID=[0,0.25,0.5,0.75,1];
+  const locked=pickLocked(g);
+  const pickButton=t=>`<button type="button" class="chip${mp===t?' on':''}" aria-pressed="${mp===t}" data-mp="${g.id}" ${locked?'disabled':''} data-t="${t}">${mp===t?'✓ ':''}${esc(teamName(t))}</button>`;
+  return `<div class="mp decision" role="group" aria-label="Pick the winner of ${esc(teamName(g.a))} vs ${esc(teamName(g.h))}">${pickButton(g.a)}<strong>${locked?'Picks locked':mp?'Your pick · '+ab(mp):'Who’s your pick?'}</strong>${pickButton(g.h)}</div>`; } const BLENDGRID=[0,0.25,0.5,0.75,1];
 function bestBlend(ids){ if(ids.length<8) return 0; let best=0.5,bs=1e9; BLENDGRID.forEach(w=>{ let s=0; ids.forEach(b=>{ const p=(1-w)*b.v2.wp+w*b.srl.wp; s+=(p-b.y)**2; }); if(s<bs-1e-9){bs=s;best=w;} }); return best; }
 let BT={};
 function backtest(){
@@ -1278,7 +1345,7 @@ const inkOn=hex=>{ const h=hex.replace('#',''); const [r,g,b]=[0,2,4].map(i=>par
 const wpBar=(g,wp)=>{ const pa=(1-wp)*100, ph=wp*100, ca=T[g.a][3], ch=T[g.h][3];
   return `<div class="wpb" role="img" aria-label="Win chance ${ab(g.a)} ${pa.toFixed(0)}%, ${ab(g.h)} ${ph.toFixed(0)}%"><i style="flex:${pa.toFixed(2)} 1 0;background:${ca};color:${inkOn(ca)}">${pa.toFixed(0)}%</i><i style="flex:${ph.toFixed(2)} 1 0;background:${ch};color:${inkOn(ch)}">${ph.toFixed(0)}%</i></div>`; };
 const hcls=v=>v>=85?'ok':v>=70?'q':'out';
-const tmHTML=(t,right,h,g)=>`<div class="tm${right?' r':''}"><small>${g.neutral?'NEUTRAL SITE':right?'HOME':'AWAY'}</small><div class="team-heading">${badge(t,30)}<b>${esc(teamName(t))}</b></div><small>${recStr(SIM[t].rec)} · <span title="Display scale: 50 + 3 × Power, rounded and bounded 1–99; not win probability">Strength ${Math.round(clamp(50+3*M.power[t],1,99))}/100</span></small>${h!=null?`<span class="hc ${hcls(h)}" title="Team health">Health ${h} · provisional</span>`:''}</div>`;
+const tmHTML=(t,right,h,g)=>`<div class="tm${right?' r':''}"><small>${g.neutral?'NEUTRAL SITE':right?'HOME':'AWAY'}</small><div class="team-heading">${badge(t,30)}<b class="${teamName(t).length>9?'long-name':''}">${esc(teamName(t))}</b></div><small>${recStr(SIM[t].rec)} <span title="Display scale: 50 + 3 × Power, rounded and bounded 1–99; not win probability">Strength ${Math.round(clamp(50+3*M.power[t],1,99))}/100</span></small>${h!=null?`<span class="hc ${hcls(h)}" title="Team health">Health ${h} · provisional</span>`:''}</div>`;
 
 function byeContext(t,g){
  const prior=G.filter(x=>(x.h===t||x.a===t)&&x.utc<g.utc).sort((a,b)=>a.utc.localeCompare(b.utc)).at(-1);
@@ -1394,7 +1461,7 @@ function gameRow(g){
     top=`<div class="sub top"><span>Final · ${esc(g.et.split(',')[0])}</span><span class="final-state">Completed</span></div>`;
     const winner=g.hs===g.as?'Tie':ab(g.hs>g.as?g.h:g.a);
     line2=''; }
-  else { const up=upsetFlags(p); tag=`<span class="tag proj">${ab(fav)} ${(prob*100).toFixed(0)}% · ${p.conf}</span>${up.length?` <span class="tag warn">Upset watch</span>`:''}${(()=>{ const e=(DATA.extWP||{})[g.id]; return e&&((e.home>=0.5)!==(p.wp>=0.5))?` <span class="tag warn">Split vs ${e.src}</span>`:''; })()}`;
+  else { const up=upsetFlags(p); tag=`<span class="tag proj">Favorite · ${ab(fav)} · ${p.conf}</span>${up.length?` <span class="tag warn">Upset watch</span>`:''}${(()=>{ const e=(DATA.extWP||{})[g.id]; return e&&((e.home>=0.5)!==(p.wp>=0.5))?` <span class="tag warn">Split vs ${e.src}</span>`:''; })()}`;
     line2=`${wpBar(g,p.wp)}`; top=`<div class="sub top"><span>${esc(g.et)}</span><span>${condLine(g)}</span></div>`; }
   if(observed){line2='';top=`<div class="sub top"><span>${ls.state==='final'?'Final · statistics pending':'LIVE · '+esc(ls.detail)}</span><span>Checked ${new Date(ls.checkedAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})} ET</span></div>`;tag=`<span class="tag ${ls.state==='live'?'warn':'hit'}">${ls.state==='live'?'Live score':'Final · stats pending'}</span>`;}
   const sc=`<div class="sc"><small>${done?'Final':observed?(ls.state==='final'?'Final':'Live'):'Projected'}</small><span class="${sa>sh?'w':'l'}">${sa}</span><span class="d">–</span><span class="${sh>sa?'w':'l'}">${sh}</span></div>`;
@@ -1415,7 +1482,7 @@ function gameRow(g){
     drawer=`<div class="note">${esc(g.venue)}, ${esc(g.city)}${g.neutral?' (neutral)':''} · ${slotGrp(g)}</div><div class="cond">${ed}</div>
       <div class="chips">${keyP.map(({x,m})=>`<span class="chip ${m.mult>1.03?'up':m.mult<0.97?'dn':''}">${ab(x.team)} ${esc(x.name)} ${m.score}</span>`).join('')}</div>
       ${extraBlock(g,p)}${srlBlock(g,p)}${ftdBlock(g,p)}${injBlock(g,p)}<table class="mini">${fac}</table>`; }
-  return `<details class="g" data-game-id="${g.id}"><summary>${top}<div class="matchup-location">${esc(teamName(g.a))} ${g.neutral?'vs':'@'} ${esc(teamName(g.h))}</div><div class="gl">${tmHTML(g.a,false,done?null:p.ha.score,g)}${sc}${tmHTML(g.h,true,done?null:p.hh.score,g)}</div>${teamScorePanel(g,p)}${previousResults(g)}${done||observed?'':factorSummary(g,p)}${done||observed?'':ftdUnder(g,p)}<div class="game-outcome"><div class="game-picks"><div class="model-pick">${tag}</div>${myPickRow(g,p)}</div>${line2}</div><div class="game-update" data-game="${g.id}">${gameUpdate(g)}</div></summary>${detailedMatchup(g,p)}${scoringDetails(g)}${availabilityBlock(g,p)}${matchupPatterns(g)}${pickReasonPanel(g)}<div class="drawer">${drawer}</div></details>`;
+  return `<details class="g" data-game-id="${g.id}"><summary>${top}<div class="matchup-location">${esc(teamName(g.a))} ${g.neutral?'vs':'@'} ${esc(teamName(g.h))}</div><div class="gl">${tmHTML(g.a,false,done?null:p.ha.score,g)}${sc}${tmHTML(g.h,true,done?null:p.hh.score,g)}</div><div class="game-outcome">${line2?`<div class="odds"><span>${ab(g.a)} ${Math.round(100*(1-p.wp))}%</span><div class="model-pick">${tag}</div><span>${ab(g.h)} ${Math.round(100*p.wp)}%</span></div>${line2}`:`<div class="model-pick">${tag}</div>`}${myPickRow(g,p)}</div>${teamScorePanel(g,p)}${previousResults(g)}${done||observed?'':factorSummary(g,p)}${done||observed?'':ftdUnder(g,p)}<div class="game-update" data-game="${g.id}">${gameUpdate(g)}</div></summary>${detailedMatchup(g,p)}${scoringDetails(g)}${availabilityBlock(g,p)}${matchupPatterns(g)}${pickReasonPanel(g)}<div class="drawer">${drawer}</div></details>`;
 }
 function gameUpdate(g){
  const stamp=Date.parse(HEALTH.reportAt||HEALTH.checkedAt),fresh=HEALTH.week===CUR_WEEK&&Date.now()-stamp<36*3600000;
@@ -1710,7 +1777,7 @@ function renderPlayers(){ renderContributions(); renderReturningPlayers();
 
 /* ---------- wiring ---------- */
 function renderAll(){ document.getElementById('asof').textContent='Week '+CUR_WEEK; renderWeek(); renderSeason(); renderTeam(); renderPlayers(); renderTeamScoreCorrections(); }
-function bindCond(){ document.querySelectorAll('button[data-mp]').forEach(b=>{ if(b._b) return; b._b=1; b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); const g=G.find(x=>x.id===b.dataset.mp); setMyPick(g,b.dataset.t); renderWeek(); }); }); document.querySelectorAll('input[data-g]').forEach(el=>{ if(el._b) return; el._b=1; el.addEventListener('click',e=>e.stopPropagation()); el.addEventListener('change',()=>{ const id=el.dataset.g,f=el.dataset.f; OV[id]=Object.assign({},OV[id]||{}); OV[id][f]=f==='precip'?(el.checked?1:0):(+el.value); saveOV(); document.getElementById('runStatus').textContent='Conditions changed. Run projections.'; }); }); }
+function bindCond(){ document.querySelectorAll('button[data-mp]').forEach(b=>{ if(b._b) return; b._b=1; b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); const g=G.find(x=>x.id===b.dataset.mp); setMyPick(g,b.dataset.t); renderWeek(); document.querySelector(`button[data-mp="${g.id}"][data-t="${b.dataset.t}"]`)?.focus({preventScroll:true}); }); }); document.querySelectorAll('input[data-g]').forEach(el=>{ if(el._b) return; el._b=1; el.addEventListener('click',e=>e.stopPropagation()); el.addEventListener('change',()=>{ const id=el.dataset.g,f=el.dataset.f; OV[id]=Object.assign({},OV[id]||{}); OV[id][f]=f==='precip'?(el.checked?1:0):(+el.value); saveOV(); document.getElementById('runStatus').textContent='Conditions changed. Run projections.'; }); }); }
 const wkSel=document.getElementById('wkSel'); [...new Set(G.map(g=>g.wk))].sort((a,b)=>a-b).forEach(w=>wkSel.add(new Option('Week '+w+(w<CUR_WEEK?' · final':w===CUR_WEEK?' · now':''),w))); wkSel.value=CUR_WEEK;
 wkSel.addEventListener('change',renderWeek);
 const teamSel=document.getElementById('teamSel'), pTeam=document.getElementById('pTeam'); pTeam.add(new Option('All teams',''));
