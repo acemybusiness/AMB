@@ -1,2 +1,23 @@
 .myp-demo-banner{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px;padding:10px 12px;background:#211e12;border-bottom:1px solid #b79b68;color:#e9d5ad;font:14px/1.4 Arial,sans-serif;text-align:center}.myp-demo-banner strong{font-size:15px;border:1px solid #c6a661;border-radius:6px;padding:2px 7px;letter-spacing:2px}.myp-demo-watermark{position:fixed;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-25deg);z-index:40;pointer-events:none;user-select:none;font:900 clamp(65px,16vw,140px)/1 Arial,sans-serif;letter-spacing:8px;color:#d9c28f;opacity:.12}.myp-demo-download-note{border:1px solid #b79b68;border-radius:9px;padding:10px;text-align:center;color:#e2cd9f;font:14px/1.5 Arial,sans-serif;margin:12px 0}@media print{.myp-demo-watermark{opacity:.2;color:#666;display:block!important}.myp-demo-banner{display:flex!important}}
 #export:disabled,#accuracyExport:disabled,#import:disabled,#accuracyImport:disabled{cursor:not-allowed;opacity:.65}
+
+.myp-demo-banner .amb-home {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:6px 15px;
+  margin-right:6px;
+  border-radius:24px;
+  background:linear-gradient(#ffe5a5,#efbc53);
+  color:#300a20;
+  text-decoration:none;
+  font:700 15px/1.25 system-ui,sans-serif;
+}
+.myp-demo-banner .amb-home:is(:hover,:focus-visible){text-decoration:underline}
+.myp-demo-banner .amb-home:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:650px){
+  .myp-demo-banner{gap:5px 9px;padding:6px 4px}
+  .myp-demo-banner .amb-home{font-size:14px;margin:0;padding-inline:10px}
+  .myp-demo-banner span{flex-basis:100%;font-size:12px}
+}
