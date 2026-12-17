@@ -505,6 +505,15 @@ details.g .wpb.split-white:after{content:"";position:absolute;inset:0 auto 0 var
 .yl-table{grid-template-columns:1.2fr 1fr 1fr;gap:0;font-size:13px}
 .yl-table>*{display:grid;align-content:center;border-bottom:1px solid #ffffff24;padding:6px 2px}
 #ylPanel .review-grid b{font-size:15px}
+</style><style>
+.up-box,.up-badge{text-align:center;color:#f0f6ef;font:600 14px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.up-box{background:#12291e;border:1px solid #786f48;border-radius:12px;margin:9px auto;padding:10px;max-width:840px}
+.up-box h3,.up-box summary,.up-badge b,.up-three b{color:#ffe0a0;margin:0}
+.up-box p{margin:5px 0;font-size:13px;color:#d8e6da}
+.up-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.up-three button{display:grid;justify-items:center;padding:7px 1px;background:#204534;color:#fff;min-width:0;font-size:15px;border:1px solid #78977e;border-radius:10px;cursor:pointer}
+.up-three b{font-size:21px}.up-three small{font-size:13px}.up-badge{padding-bottom:5px}
+.up-box .review-grid b{font-size:16px}
 </style></head>
 <body><div class="myp-demo-banner"><strong>DEMO</strong><span>Practice mode · Full download after purchase</span></div><div class="myp-demo-watermark" aria-hidden="true">DEMO</div>
 
@@ -518,7 +527,7 @@ details.g .wpb.split-white:after{content:"";position:absolute;inset:0 auto 0 var
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.14</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.15</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
@@ -665,6 +674,9 @@ return {VERSION,validate,parseSummary,project,apply};
   for(const [key,r] of Object.entries(value.games)){
    const g=known.get(r?.id);
    if(!g||key!==r.season+':'+r.id||![2026,new Date(g.utc).getUTCFullYear()].includes(r.season)||r.week!==g.wk||r.home!==g.h||r.away!==g.a||![g.a,g.h].includes(r.model)||r.mine&&![g.a,g.h].includes(r.mine)||!finite(r.prob)||r.prob<.5||r.prob>1||!validDate(r.savedAt)||!validDate(r.kickoff)||Date.parse(r.savedAt)>=Date.parse(r.kickoff))throw Error('Invalid pregame record');
+   const validUpset=x=>plain(x)&&known.has(x.id)&&known.get(x.id).wk===g.wk&&[known.get(x.id).h,known.get(x.id).a].includes(x.dog)&&[x.myp,x.risk,x.base].every(n=>finite(n)&&n>=0&&n<=1)&&finite(x.n)&&x.n>0&&x.n<50&&(x.crowd===null||Number.isInteger(x.crowd)&&x.crowd>=0&&x.crowd<=100);
+   if(r.upset&&(!validUpset(r.upset)||r.upset.id!==g.id))throw Error('Invalid upset forecast');
+   if(r.upsetWeek){const q=r.upsetWeek;if(q.v!==1||!Array.isArray(q.rows)||q.rows.length>16||new Set(q.rows.map(x=>x.id)).size!==q.rows.length||!q.rows.every(validUpset))throw Error('Invalid weekly upset list');}
    if(r.yahooLine){const l=r.yahooLine;if(!Array.isArray(l)||l.length!==3||!validDate(l[0])||Date.parse(l[0])>Date.parse(r.savedAt)||![g.a,g.h].includes(l[1])||!finite(l[2])||l[2]<=0||l[2]>=50)throw Error('Invalid spread record');}
    if(r.postByeTrial){const b=r.postByeTrial;if(!plain(b)||b.version!==1||!score(b.home)||!score(b.away)||b.home===b.away||b.model!==(b.home>b.away?g.h:g.a))throw Error('Invalid post-bye forecast');}
    if(r.teamScoreAdjustment)globalThis.FootballTeamScores.validate(r.teamScoreAdjustment,r.homeScore,r.awayScore);
@@ -731,7 +743,7 @@ return {VERSION,validate,parseSummary,project,apply};
   }
   if(r&&(locks[g.id]||r.locked)){r.locked=true;return;}
   if(locks[g.id]||state!=='pre'||g.wk<14||!p||Date.parse(g.utc)>now+8*86400000)return;
-  store.games[key]={id:g.id,season:2026,week:g.wk,away:g.a,home:g.h,kickoff:g.utc,savedAt:new Date(now).toISOString(),modelVersion:'4.8.14',model:p.wp>=.5?g.h:g.a,prob:Math.max(p.wp,1-p.wp),homeProbability:p.wp,homeScore:p.sh,awayScore:p.sa,mine:mine||null,reason:reason||'',injuryReport:healthAt||null,locked:false};
+  store.games[key]={id:g.id,season:2026,week:g.wk,away:g.a,home:g.h,kickoff:g.utc,savedAt:new Date(now).toISOString(),modelVersion:'4.8.15',model:p.wp>=.5?g.h:g.a,prob:Math.max(p.wp,1-p.wp),homeProbability:p.wp,homeScore:p.sh,awayScore:p.sa,mine:mine||null,reason:reason||'',injuryReport:healthAt||null,locked:false};
  }
  function mergeTracking(current,incoming){
   const result=structuredClone(current);
@@ -1775,14 +1787,14 @@ function teamPatterns(t,g){
 function matchupPatterns(g){return `<details class="matchup-patterns"><summary>Home / away & day patterns</summary><div class="note">Earlier games this season only · kickoff times in Eastern time · observed results, not proof the time or venue caused a win. Ties count as games, not wins.</div>${teamPatterns(g.a,g)}${teamPatterns(g.h,g)}</details>`;}
 
 // Yahoo listed favorite, not the public pick percentage. Never passed to project().
-const spreadSeed={"season":2026,"lines":{"1-NE-SEA":[[null,"SEA",3.5]],"1-SF-LA":[[null,"LA",3.5]],"1-TB-CIN":[[null,"CIN",3.5]],"1-NO-DET":[[null,"DET",7.0]],"1-NYJ-TEN":[[null,"TEN",1.5]],"1-BAL-IND":[[null,"BAL",3.5]],"1-ATL-PIT":[[null,"PIT",3.5]],"1-CHI-CAR":[[null,"CHI",2.5]],"1-CLE-JAC":[[null,"JAC",8.5]],"1-BUF-HOU":[[null,"BUF",1.5]],"1-MIA-LV":[[null,"LV",3.5]],"1-GB-MIN":[[null,"MIN",1.5]],"1-WAS-PHI":[[null,"PHI",5.0]],"1-ARI-LAC":[[null,"LAC",10.0]],"1-DAL-NYG":[[null,"DAL",2.5]],"1-DEN-KC":[[null,"KC",3.0]],"2-DET-BUF":[[null,"BUF",4.5]],"2-CAR-ATL":[[null,"CAR",2.5]],"2-MIN-CHI":[[null,"CHI",5.5]],"2-PHI-TEN":[[null,"PHI",7.0]],"2-PIT-NE":[[null,"NE",4.5]],"2-GB-NYJ":[[null,"GB",3.5]],"2-CLE-TB":[[null,"TB",8.5]],"2-NO-BAL":[[null,"BAL",8.5]],"2-CIN-HOU":[[null,"HOU",2.5]],"2-JAC-DEN":[[null,"DEN",2.5]],"2-LV-LAC":[[null,"LAC",6.5]],"2-WAS-DAL":[[null,"DAL",4.0]],"2-SEA-ARI":[[null,"SEA",4.0]],"2-MIA-SF":[[null,"SF",13.5]],"2-IND-KC":[[null,"KC",6.5]],"2-NYG-LA":[[null,"LA",7.5]],"3-ATL-GB":[[null,"GB",5.5]],"3-LAC-BUF":[[null,"BUF",7.0]],"3-CAR-CLE":[[null,"CAR",2.5]],"3-NYJ-DET":[[null,"DET",6.5]],"3-HOU-IND":[[null,"HOU",2.5]],"3-KC-MIA":[[null,"KC",11.5]],"3-TEN-NYG":[[null,"NYG",2.5]],"3-CIN-PIT":[[null,"CIN",3.5]],"3-SEA-WAS":[[null,"SEA",7.0]],"3-NE-JAC":[[null,"JAC",3.0]],"3-ARI-SF":[[null,"SF",8.5]],"3-MIN-TB":[[null,"MIN",1.5]],"3-BAL-DAL":[[null,"BAL",3.5]],"3-LV-NO":[[null,"NO",3.0]],"3-LA-DEN":[[null,"LA",2.5]],"3-PHI-CHI":[[null,"PHI",4.5]],"4-PIT-CLE":[[null,"PIT",2.5]],"4-IND-WAS":[[null,"IND",3.5]],"4-NE-BUF":[[null,"BUF",6.5]],"4-NYJ-CHI":[[null,"CHI",3.5]],"4-JAC-CIN":[[null,"CIN",2.5]],"4-ARI-NYG":[[null,"ARI",1.5]],"4-LA-PHI":[[null,"LA",3.0]],"4-GB-TB":[[null,"GB",3.5]],"4-TEN-BAL":[[null,"BAL",11.5]],"4-DAL-HOU":[[null,"HOU",2.5]],"4-MIA-MIN":[[null,"MIN",10.5]],"4-KC-LV":[[null,"KC",4.5]],"4-DEN-SF":[[null,"SF",2.5]],"4-LAC-SEA":[[null,"SEA",7.0]],"4-DET-CAR":[[null,"DET",3.5]],"4-ATL-NO":[[null,"NO",2.5]],"5-TB-DAL":[[null,"DAL",8.5]],"5-PHI-JAC":[[null,"JAC",7.5]],"5-CHI-GB":[[null,"CHI",2.5]],"5-HOU-TEN":[[null,"HOU",7.5]],"5-CIN-MIA":[[null,"CIN",7.5]],"5-LV-NE":[[null,"NE",3.5]],"5-MIN-NO":[[null,"MIN",1.5]],"5-CLE-NYJ":[[null,"NYJ",2.5]],"5-IND-PIT":[[null,"PIT",2.5]],"5-NYG-WAS":[[null,"WAS",3.5]],"5-DEN-LAC":[[null,"DEN",3.5]],"5-DET-ARI":[[null,"DET",5.5]],"5-SF-SEA":[[null,"SEA",3.0]],"5-BAL-ATL":[[null,"ATL",3.5]],"5-BUF-LA":[[null,"LA",3.0]],"6-SEA-DEN":[[null,"SEA",2.5]],"6-HOU-JAC":[[null,"JAC",2.5]],"6-CHI-ATL":[[null,"CHI",3.0]],"6-BAL-CLE":[[null,"BAL",4.5]],"6-TEN-IND":[[null,"IND",7.0]],"6-NYJ-NE":[[null,"NE",7.5]],"6-NO-NYG":[[null,"NO",1.5]],"6-CAR-PHI":[[null,"PHI",1.5]],"6-PIT-TB":[[null,"PIT",2.5]],"6-ARI-LA":[[null,"LA",12.5]],"6-LAC-KC":[[null,"KC",8.5]],"6-BUF-LV":[[null,"BUF",5.0]],"6-DAL-GB":[[null,"GB",1.5]],"6-WAS-SF":[[null,"SF",7.5]],"7-NE-CHI":[[null,"CHI",3.0]],"7-PIT-NO":[[null,"PIT",3.5]],"7-SF-ATL":[[null,"SF",3.5]],"7-CLE-TEN":[[null,"CLE",1.5]],"7-IND-MIN":[[null,"MIN",6.5]],"7-MIA-NYJ":[[null,"NYJ",4.5]],"7-TB-CAR":[[null,"CAR",3.5]],"7-CIN-BAL":[[null,"BAL",2.5]],"7-NYG-HOU":[[null,"HOU",10.0]],"7-DEN-ARI":[[null,"DEN",4.5]],"7-GB-DET":[[null,"DET",3.0]],"7-LA-LV":[[null,"LA",4.5]],"7-KC-SEA":[[null,"SEA",2.5]],"7-DAL-PHI":[[null,"DAL",4.5]],"8-CAR-GB":[[null,"GB",3.5]],"8-BAL-BUF":[[null,"BUF",3.5]],"8-TEN-CIN":[[null,"CIN",10.5]],"8-ARI-DAL":[[null,"DAL",6.5]],"8-MIN-DET":[[null,"DET",3.5]],"8-LV-NYJ":[[null,"NYJ",1.5]],"8-CLE-PIT":[[null,"PIT",3.5]],"8-ATL-TB":[[null,"TB",2.5]],"8-IND-JAC":[[null,"JAC",9.5]],"8-LAC-LA":[[null,"LA",6.5]],"8-KC-DEN":[[null,"KC",1.5]],"8-NE-MIA":[[null,"NE",7.0]],"8-PHI-WAS":[[null,"WAS",5.5]],"8-CHI-SEA":[[null,"SEA",3.0]],"9-JAC-BAL":[[null,"JAC",10.0]],"9-CIN-ATL":[[null,"CIN",3.0]],"9-DAL-IND":[[null,"DAL",6.0]],"9-NYJ-KC":[[null,"KC",9.5]],"9-DET-MIA":[[null,"DET",7.0]],"9-CLE-NO":[[null,"NO",1.5]],"9-NYG-PHI":[[null,"NYG",3.5]],"9-LA-WAS":[[null,"LA",5.5]],"9-DEN-CAR":[[null,"DEN",2.5]],"9-HOU-LAC":[[null,"HOU",5.0]],"9-GB-NE":[[null,"NE",3.0]],"9-LV-SF":[[null,"SF",10.0]],"9-ARI-SEA":[[null,"SEA",12.5]],"9-TB-CHI":[[null,"CHI",6.5]],"9-BUF-MIN":[[null,"BUF",3.5]],"10-WAS-NYG":[[null,"NYG",2.5]],"10-NE-DET":[[null,"DET",2.5]],"10-KC-ATL":[[null,"KC",3.5]],"10-HOU-CLE":[[null,"HOU",4.5]],"10-MIN-GB":[[null,"GB",3.5]],"10-JAC-TEN":[[null,"JAC",10.5]],"10-MIA-IND":[[null,"IND",3.5]],"10-CAR-NO":[[null,"NO",2.5]],"10-BUF-NYJ":[[null,"BUF",8.5]],"10-SEA-LV":[[null,"SEA",6.5]],"10-LA-ARI":[[null,"LA",9.5]],"10-SF-DAL":[[null,"SF",4.0]],"10-PIT-CIN":[[null,"CIN",3.5]],"10-LAC-BAL":[[null,"BAL",4.5]],"11-IND-HOU":[[null,"HOU",12.5]],"11-MIA-BUF":[[null,"BUF",16.5]],"11-NO-CHI":[[null,"CHI",11.5]],"11-TEN-DAL":[[null,"DAL",8.0]],"11-TB-DET":[[null,"DET",7.5]],"11-ARI-KC":[[null,"KC",16.5]],"11-PIT-PHI":[[null,"PIT",4.5]],"11-BAL-CAR":[[null,"CAR",2.5]],"11-NYJ-LAC":[[null,"LAC",3.5]],"11-LV-DEN":[[null,"DEN",10.0]],"11-JAC-NYG":[[null,"JAC",5.5]],"11-MIN-SF":[[null,"SF",3.0]],"11-CIN-WAS":[[null,"CIN",6.5]],"12-GB-LA":[[null,"LA",2.5]],"12-CHI-DET":[[null,"CHI",2.5]],"12-PHI-DAL":[[null,"DAL",8.5]],"12-KC-BUF":[[null,"BUF",3.0]],"12-DEN-PIT":[[null,"DEN",3.0]],"12-NO-CIN":[[null,"CIN",10.0]],"12-NYG-IND":[[null,"NYG",6.5]],"12-NYJ-MIA":[[null,"NYJ",3.5]],"12-ATL-MIN":[[null,"MIN",6.5]],"12-TEN-JAC":[[null,"JAC",14.5]],"12-BAL-HOU":[[null,"HOU",6.5]],"12-NE-LAC":[[null,"LAC",1.5]],"12-WAS-ARI":[[null,"WAS",7.5]],"12-SEA-SF":[[null,"SF",3.0]],"12-LV-CLE":[[null,"CLE",4.5]],"12-CAR-TB":[[null,"TB",3.0]],"13-KC-LA":[[null,"KC",2.5]],"13-DET-ATL":[[null,"DET",5.5]],"13-JAC-CHI":[[null,"CHI",3.5]],"13-CIN-CLE":[[null,"CIN",6.5]],"13-WAS-TEN":[[null,"WAS",4.5]],"13-GB-NO":[[null,"GB",6.5]],"13-SF-NYG":[[null,"SF",6.5]],"13-LAC-TB":[[null,"TB",7.0]],"13-MIA-DEN":[[null,"DEN",16.5]],"13-PHI-ARI":[[null,"PHI",4.5]],"13-CAR-MIN":[[null,"MIN",6.5]],"13-BUF-NE":[[null,"BUF",9.5]],"13-HOU-PIT":[[null,"HOU",2.5]],"13-DAL-SEA":[[null,"SEA",6.5]],"14-MIN-NE":[[null,"MIN",4.5]],"14-KC-CIN":[[null,"KC",2.5]],"14-ATL-CLE":[[null,"CLE",4.0]],"14-TEN-DET":[[null,"DET",8.0]],"14-CHI-MIA":[[null,"CHI",16.5]],"14-DEN-NYJ":[[null,"DEN",2.5]],"14-IND-PHI":[[null,"PHI",2.5]],"14-HOU-WAS":[[null,"HOU",2.5]],"14-NO-CAR":[[null,"CAR",5.5]],"14-TB-BAL":[[null,"BAL",2.5]],"14-LAC-LV":[[null,"LV",3.0]],"14-LA-SF":[[null,"SF",6.0]],"14-NYG-SEA":[[null,"SEA",7.0]],"14-BUF-GB":[[null,"BUF",2.5]],"14-PIT-JAC":[[null,"JAC",6.5]],"15-SF-LAC":[["2026-12-17T05:07:49Z","SF",10.5]],"15-SEA-PHI":[["2026-12-17T05:07:49Z","SEA",11.5]],"15-CHI-BUF":[["2026-12-17T05:07:49Z","BUF",2.5]],"15-MIA-GB":[["2026-12-17T05:07:49Z","GB",13.5]],"15-IND-TEN":[["2026-12-17T05:07:49Z","TEN",1.5]],"15-CLE-NYG":[["2026-12-17T05:07:49Z","NYG",2.5]],"15-BAL-PIT":[["2026-12-17T05:07:49Z","PIT",2.5]],"15-NO-TB":[["2026-12-17T05:07:49Z","TB",6.5]],"15-ATL-WAS":[["2026-12-17T05:07:49Z","WAS",5.5]],"15-CIN-CAR":[["2026-12-17T05:07:49Z","CIN",3.5]],"15-JAC-HOU":[["2026-12-17T05:07:49Z","HOU",3.5]],"15-NYJ-ARI":[["2026-12-17T05:07:49Z","NYJ",4.5]],"15-DEN-LV":[["2026-12-17T05:07:49Z","DEN",6.5]],"15-DAL-LA":[["2026-12-17T05:07:49Z","LA",3.5]],"15-DET-MIN":[["2026-12-17T05:07:49Z","MIN",4.5]],"15-NE-KC":[["2026-12-17T05:07:49Z","KC",10.5]]},"checked":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null,"13":null,"14":null,"15":"2026-12-17T05:11:05Z"}};
+const spreadSeed={"season":2026,"lines":{"1-NE-SEA":[[null,"SEA",3.5]],"1-SF-LA":[[null,"LA",3.5]],"1-TB-CIN":[[null,"CIN",3.5]],"1-NO-DET":[[null,"DET",7.0]],"1-NYJ-TEN":[[null,"TEN",1.5]],"1-BAL-IND":[[null,"BAL",3.5]],"1-ATL-PIT":[[null,"PIT",3.5]],"1-CHI-CAR":[[null,"CHI",2.5]],"1-CLE-JAC":[[null,"JAC",8.5]],"1-BUF-HOU":[[null,"BUF",1.5]],"1-MIA-LV":[[null,"LV",3.5]],"1-GB-MIN":[[null,"MIN",1.5]],"1-WAS-PHI":[[null,"PHI",5.0]],"1-ARI-LAC":[[null,"LAC",10.0]],"1-DAL-NYG":[[null,"DAL",2.5]],"1-DEN-KC":[[null,"KC",3.0]],"2-DET-BUF":[[null,"BUF",4.5]],"2-CAR-ATL":[[null,"CAR",2.5]],"2-MIN-CHI":[[null,"CHI",5.5]],"2-PHI-TEN":[[null,"PHI",7.0]],"2-PIT-NE":[[null,"NE",4.5]],"2-GB-NYJ":[[null,"GB",3.5]],"2-CLE-TB":[[null,"TB",8.5]],"2-NO-BAL":[[null,"BAL",8.5]],"2-CIN-HOU":[[null,"HOU",2.5]],"2-JAC-DEN":[[null,"DEN",2.5]],"2-LV-LAC":[[null,"LAC",6.5]],"2-WAS-DAL":[[null,"DAL",4.0]],"2-SEA-ARI":[[null,"SEA",4.0]],"2-MIA-SF":[[null,"SF",13.5]],"2-IND-KC":[[null,"KC",6.5]],"2-NYG-LA":[[null,"LA",7.5]],"3-ATL-GB":[[null,"GB",5.5]],"3-LAC-BUF":[[null,"BUF",7.0]],"3-CAR-CLE":[[null,"CAR",2.5]],"3-NYJ-DET":[[null,"DET",6.5]],"3-HOU-IND":[[null,"HOU",2.5]],"3-KC-MIA":[[null,"KC",11.5]],"3-TEN-NYG":[[null,"NYG",2.5]],"3-CIN-PIT":[[null,"CIN",3.5]],"3-SEA-WAS":[[null,"SEA",7.0]],"3-NE-JAC":[[null,"JAC",3.0]],"3-ARI-SF":[[null,"SF",8.5]],"3-MIN-TB":[[null,"MIN",1.5]],"3-BAL-DAL":[[null,"BAL",3.5]],"3-LV-NO":[[null,"NO",3.0]],"3-LA-DEN":[[null,"LA",2.5]],"3-PHI-CHI":[[null,"PHI",4.5]],"4-PIT-CLE":[[null,"PIT",2.5]],"4-IND-WAS":[[null,"IND",3.5]],"4-NE-BUF":[[null,"BUF",6.5]],"4-NYJ-CHI":[[null,"CHI",3.5]],"4-JAC-CIN":[[null,"CIN",2.5]],"4-ARI-NYG":[[null,"ARI",1.5]],"4-LA-PHI":[[null,"LA",3.0]],"4-GB-TB":[[null,"GB",3.5]],"4-TEN-BAL":[[null,"BAL",11.5]],"4-DAL-HOU":[[null,"HOU",2.5]],"4-MIA-MIN":[[null,"MIN",10.5]],"4-KC-LV":[[null,"KC",4.5]],"4-DEN-SF":[[null,"SF",2.5]],"4-LAC-SEA":[[null,"SEA",7.0]],"4-DET-CAR":[[null,"DET",3.5]],"4-ATL-NO":[[null,"NO",2.5]],"5-TB-DAL":[[null,"DAL",8.5]],"5-PHI-JAC":[[null,"JAC",7.5]],"5-CHI-GB":[[null,"CHI",2.5]],"5-HOU-TEN":[[null,"HOU",7.5]],"5-CIN-MIA":[[null,"CIN",7.5]],"5-LV-NE":[[null,"NE",3.5]],"5-MIN-NO":[[null,"MIN",1.5]],"5-CLE-NYJ":[[null,"NYJ",2.5]],"5-IND-PIT":[[null,"PIT",2.5]],"5-NYG-WAS":[[null,"WAS",3.5]],"5-DEN-LAC":[[null,"DEN",3.5]],"5-DET-ARI":[[null,"DET",5.5]],"5-SF-SEA":[[null,"SEA",3.0]],"5-BAL-ATL":[[null,"ATL",3.5]],"5-BUF-LA":[[null,"LA",3.0]],"6-SEA-DEN":[[null,"SEA",2.5]],"6-HOU-JAC":[[null,"JAC",2.5]],"6-CHI-ATL":[[null,"CHI",3.0]],"6-BAL-CLE":[[null,"BAL",4.5]],"6-TEN-IND":[[null,"IND",7.0]],"6-NYJ-NE":[[null,"NE",7.5]],"6-NO-NYG":[[null,"NO",1.5]],"6-CAR-PHI":[[null,"PHI",1.5]],"6-PIT-TB":[[null,"PIT",2.5]],"6-ARI-LA":[[null,"LA",12.5]],"6-LAC-KC":[[null,"KC",8.5]],"6-BUF-LV":[[null,"BUF",5.0]],"6-DAL-GB":[[null,"GB",1.5]],"6-WAS-SF":[[null,"SF",7.5]],"7-NE-CHI":[[null,"CHI",3.0]],"7-PIT-NO":[[null,"PIT",3.5]],"7-SF-ATL":[[null,"SF",3.5]],"7-CLE-TEN":[[null,"CLE",1.5]],"7-IND-MIN":[[null,"MIN",6.5]],"7-MIA-NYJ":[[null,"NYJ",4.5]],"7-TB-CAR":[[null,"CAR",3.5]],"7-CIN-BAL":[[null,"BAL",2.5]],"7-NYG-HOU":[[null,"HOU",10.0]],"7-DEN-ARI":[[null,"DEN",4.5]],"7-GB-DET":[[null,"DET",3.0]],"7-LA-LV":[[null,"LA",4.5]],"7-KC-SEA":[[null,"SEA",2.5]],"7-DAL-PHI":[[null,"DAL",4.5]],"8-CAR-GB":[[null,"GB",3.5]],"8-BAL-BUF":[[null,"BUF",3.5]],"8-TEN-CIN":[[null,"CIN",10.5]],"8-ARI-DAL":[[null,"DAL",6.5]],"8-MIN-DET":[[null,"DET",3.5]],"8-LV-NYJ":[[null,"NYJ",1.5]],"8-CLE-PIT":[[null,"PIT",3.5]],"8-ATL-TB":[[null,"TB",2.5]],"8-IND-JAC":[[null,"JAC",9.5]],"8-LAC-LA":[[null,"LA",6.5]],"8-KC-DEN":[[null,"KC",1.5]],"8-NE-MIA":[[null,"NE",7.0]],"8-PHI-WAS":[[null,"WAS",5.5]],"8-CHI-SEA":[[null,"SEA",3.0]],"9-JAC-BAL":[[null,"JAC",10.0]],"9-CIN-ATL":[[null,"CIN",3.0]],"9-DAL-IND":[[null,"DAL",6.0]],"9-NYJ-KC":[[null,"KC",9.5]],"9-DET-MIA":[[null,"DET",7.0]],"9-CLE-NO":[[null,"NO",1.5]],"9-NYG-PHI":[[null,"NYG",3.5]],"9-LA-WAS":[[null,"LA",5.5]],"9-DEN-CAR":[[null,"DEN",2.5]],"9-HOU-LAC":[[null,"HOU",5.0]],"9-GB-NE":[[null,"NE",3.0]],"9-LV-SF":[[null,"SF",10.0]],"9-ARI-SEA":[[null,"SEA",12.5]],"9-TB-CHI":[[null,"CHI",6.5]],"9-BUF-MIN":[[null,"BUF",3.5]],"10-WAS-NYG":[[null,"NYG",2.5]],"10-NE-DET":[[null,"DET",2.5]],"10-KC-ATL":[[null,"KC",3.5]],"10-HOU-CLE":[[null,"HOU",4.5]],"10-MIN-GB":[[null,"GB",3.5]],"10-JAC-TEN":[[null,"JAC",10.5]],"10-MIA-IND":[[null,"IND",3.5]],"10-CAR-NO":[[null,"NO",2.5]],"10-BUF-NYJ":[[null,"BUF",8.5]],"10-SEA-LV":[[null,"SEA",6.5]],"10-LA-ARI":[[null,"LA",9.5]],"10-SF-DAL":[[null,"SF",4.0]],"10-PIT-CIN":[[null,"CIN",3.5]],"10-LAC-BAL":[[null,"BAL",4.5]],"11-IND-HOU":[[null,"HOU",12.5]],"11-MIA-BUF":[[null,"BUF",16.5]],"11-NO-CHI":[[null,"CHI",11.5]],"11-TEN-DAL":[[null,"DAL",8.0]],"11-TB-DET":[[null,"DET",7.5]],"11-ARI-KC":[[null,"KC",16.5]],"11-PIT-PHI":[[null,"PIT",4.5]],"11-BAL-CAR":[[null,"CAR",2.5]],"11-NYJ-LAC":[[null,"LAC",3.5]],"11-LV-DEN":[[null,"DEN",10.0]],"11-JAC-NYG":[[null,"JAC",5.5]],"11-MIN-SF":[[null,"SF",3.0]],"11-CIN-WAS":[[null,"CIN",6.5]],"12-GB-LA":[[null,"LA",2.5]],"12-CHI-DET":[[null,"CHI",2.5]],"12-PHI-DAL":[[null,"DAL",8.5]],"12-KC-BUF":[[null,"BUF",3.0]],"12-DEN-PIT":[[null,"DEN",3.0]],"12-NO-CIN":[[null,"CIN",10.0]],"12-NYG-IND":[[null,"NYG",6.5]],"12-NYJ-MIA":[[null,"NYJ",3.5]],"12-ATL-MIN":[[null,"MIN",6.5]],"12-TEN-JAC":[[null,"JAC",14.5]],"12-BAL-HOU":[[null,"HOU",6.5]],"12-NE-LAC":[[null,"LAC",1.5]],"12-WAS-ARI":[[null,"WAS",7.5]],"12-SEA-SF":[[null,"SF",3.0]],"12-LV-CLE":[[null,"CLE",4.5]],"12-CAR-TB":[[null,"TB",3.0]],"13-KC-LA":[[null,"KC",2.5]],"13-DET-ATL":[[null,"DET",5.5]],"13-JAC-CHI":[[null,"CHI",3.5]],"13-CIN-CLE":[[null,"CIN",6.5]],"13-WAS-TEN":[[null,"WAS",4.5]],"13-GB-NO":[[null,"GB",6.5]],"13-SF-NYG":[[null,"SF",6.5]],"13-LAC-TB":[[null,"TB",7.0]],"13-MIA-DEN":[[null,"DEN",16.5]],"13-PHI-ARI":[[null,"PHI",4.5]],"13-CAR-MIN":[[null,"MIN",6.5]],"13-BUF-NE":[[null,"BUF",9.5]],"13-HOU-PIT":[[null,"HOU",2.5]],"13-DAL-SEA":[[null,"SEA",6.5]],"14-MIN-NE":[[null,"MIN",4.5]],"14-KC-CIN":[[null,"KC",2.5]],"14-ATL-CLE":[[null,"CLE",4.0]],"14-TEN-DET":[[null,"DET",8.0]],"14-CHI-MIA":[[null,"CHI",16.5]],"14-DEN-NYJ":[[null,"DEN",2.5]],"14-IND-PHI":[[null,"PHI",2.5]],"14-HOU-WAS":[[null,"HOU",2.5]],"14-NO-CAR":[[null,"CAR",5.5]],"14-TB-BAL":[[null,"BAL",2.5]],"14-LAC-LV":[[null,"LV",3.0]],"14-LA-SF":[[null,"SF",6.0]],"14-NYG-SEA":[[null,"SEA",7.0]],"14-BUF-GB":[[null,"BUF",2.5]],"14-PIT-JAC":[[null,"JAC",6.5]],"15-SF-LAC":[["2026-12-17T05:07:49Z","SF",10.5]],"15-SEA-PHI":[["2026-12-17T05:07:49Z","SEA",11.5]],"15-CHI-BUF":[["2026-12-17T05:07:49Z","BUF",2.5]],"15-MIA-GB":[["2026-12-17T05:07:49Z","GB",13.5]],"15-IND-TEN":[["2026-12-17T05:07:49Z","TEN",1.5]],"15-CLE-NYG":[["2026-12-17T05:07:49Z","NYG",2.5]],"15-BAL-PIT":[["2026-12-17T05:07:49Z","PIT",2.5]],"15-NO-TB":[["2026-12-17T05:07:49Z","TB",6.5]],"15-ATL-WAS":[["2026-12-17T05:07:49Z","WAS",5.5]],"15-CIN-CAR":[["2026-12-17T05:07:49Z","CIN",3.5]],"15-JAC-HOU":[["2026-12-17T05:07:49Z","HOU",3.5]],"15-NYJ-ARI":[["2026-12-17T05:07:49Z","NYJ",4.5]],"15-DEN-LV":[["2026-12-17T05:07:49Z","DEN",6.5]],"15-DAL-LA":[["2026-12-17T05:07:49Z","LA",3.5]],"15-DET-MIN":[["2026-12-17T05:07:49Z","MIN",4.5]],"15-NE-KC":[["2026-12-17T05:07:49Z","KC",10.5]]},"checked":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null,"13":null,"14":null,"15":"2026-12-17T05:27:32Z"},"publicPicks":{"1-NE-SEA":[null,"NE",15],"1-SF-LA":[null,"SF",13],"1-TB-CIN":[null,"TB",18],"1-NO-DET":[null,"NO",3],"1-NYJ-TEN":[null,"NYJ",20],"1-BAL-IND":[null,"IND",14],"1-ATL-PIT":[null,"ATL",10],"1-CHI-CAR":[null,"CAR",10],"1-CLE-JAC":[null,"CLE",4],"1-BUF-HOU":[null,"HOU",24],"1-MIA-LV":[null,"MIA",15],"1-GB-MIN":[null,"GB",63],"1-WAS-PHI":[null,"WAS",5],"1-ARI-LAC":[null,"ARI",3],"1-DAL-NYG":[null,"NYG",19],"1-DEN-KC":[null,"DEN",55],"2-DET-BUF":[null,"DET",8],"2-CAR-ATL":[null,"ATL",24],"2-MIN-CHI":[null,"MIN",8],"2-PHI-TEN":[null,"TEN",1],"2-PIT-NE":[null,"PIT",22],"2-GB-NYJ":[null,"NYJ",11],"2-CLE-TB":[null,"CLE",2],"2-NO-BAL":[null,"NO",3],"2-CIN-HOU":[null,"CIN",35],"2-JAC-DEN":[null,"JAC",41],"2-LV-LAC":[null,"LV",14],"2-WAS-DAL":[null,"WAS",17],"2-SEA-ARI":[null,"ARI",8],"2-MIA-SF":[null,"MIA",1],"2-IND-KC":[null,"IND",4],"2-NYG-LA":[null,"NYG",19],"3-ATL-GB":[null,"ATL",4],"3-LAC-BUF":[null,"LAC",2],"3-CAR-CLE":[null,"CLE",12],"3-NYJ-DET":[null,"NYJ",3],"3-HOU-IND":[null,"IND",50],"3-KC-MIA":[null,"MIA",1],"3-TEN-NYG":[null,"TEN",39],"3-CIN-PIT":[null,"PIT",12],"3-SEA-WAS":[null,"WAS",2],"3-NE-JAC":[null,"NE",33],"3-ARI-SF":[null,"ARI",1],"3-MIN-TB":[null,"TB",38],"3-BAL-DAL":[null,"DAL",32],"3-LV-NO":[null,"LV",22],"3-LA-DEN":[null,"DEN",25],"3-PHI-CHI":[null,"CHI",8],"4-PIT-CLE":[null,"CLE",27],"4-IND-WAS":[null,"WAS",38],"4-NE-BUF":[null,"NE",3],"4-NYJ-CHI":[null,"NYJ",9],"4-JAC-CIN":[null,"JAC",39],"4-ARI-NYG":[null,"NYG",57],"4-LA-PHI":[null,"PHI",24],"4-GB-TB":[null,"TB",21],"4-TEN-BAL":[null,"TEN",1],"4-DAL-HOU":[null,"DAL",53],"4-MIA-MIN":[null,"MIA",2],"4-KC-LV":[null,"LV",18],"4-DEN-SF":[null,"DEN",14],"4-LAC-SEA":[null,"LAC",5],"4-DET-CAR":[null,"CAR",11],"4-ATL-NO":[null,"ATL",22],"5-TB-DAL":[null,"TB",3],"5-PHI-JAC":[null,"PHI",14],"5-CHI-GB":[null,"GB",30],"5-HOU-TEN":[null,"TEN",5],"5-CIN-MIA":[null,"MIA",3],"5-LV-NE":[null,"LV",38],"5-MIN-NO":[null,"NO",21],"5-CLE-NYJ":[null,"CLE",76],"5-IND-PIT":[null,"IND",32],"5-NYG-WAS":[null,"NYG",50],"5-DEN-LAC":[null,"LAC",14],"5-DET-ARI":[null,"ARI",7],"5-SF-SEA":[null,"SF",43],"5-BAL-ATL":[null,"BAL",50],"5-BUF-LA":[null,"BUF",56],"6-SEA-DEN":[null,"DEN",25],"6-HOU-JAC":[null,"HOU",11],"6-CHI-ATL":[null,"ATL",46],"6-BAL-CLE":[null,"CLE",11],"6-TEN-IND":[null,"TEN",3],"6-NYJ-NE":[null,"NYJ",3],"6-NO-NYG":[null,"NYG",74],"6-CAR-PHI":[null,"CAR",51],"6-PIT-TB":[null,"TB",19],"6-ARI-LA":[null,"ARI",1],"6-LAC-KC":[null,"LAC",3],"6-BUF-LV":[null,"LV",6],"6-DAL-GB":[null,"DAL",26],"6-WAS-SF":[null,"WAS",3],"7-NE-CHI":[null,"NE",27],"7-PIT-NO":[null,"NO",23],"7-SF-ATL":[null,"ATL",8],"7-CLE-TEN":[null,"TEN",15],"7-IND-MIN":[null,"IND",5],"7-MIA-NYJ":[null,"MIA",8],"7-TB-CAR":[null,"TB",9],"7-CIN-BAL":[null,"CIN",60],"7-NYG-HOU":[null,"NYG",9],"7-DEN-ARI":[null,"ARI",9],"7-GB-DET":[null,"GB",28],"7-LA-LV":[null,"LV",27],"7-KC-SEA":[null,"KC",62],"7-DAL-PHI":[null,"PHI",18],"8-CAR-GB":[null,"CAR",9],"8-BAL-BUF":[null,"BAL",6],"8-TEN-CIN":[null,"TEN",2],"8-ARI-DAL":[null,"ARI",9],"8-MIN-DET":[null,"MIN",30],"8-LV-NYJ":[null,"LV",76],"8-CLE-PIT":[null,"CLE",20],"8-ATL-TB":[null,"ATL",44],"8-IND-JAC":[null,"IND",3],"8-LAC-LA":[null,"LAC",3],"8-KC-DEN":[null,"DEN",46],"8-NE-MIA":[null,"MIA",4],"8-PHI-WAS":[null,"PHI",15],"8-CHI-SEA":[null,"CHI",25],"9-JAC-BAL":[null,"BAL",6],"9-CIN-ATL":[null,"ATL",9],"9-DAL-IND":[null,"IND",11],"9-NYJ-KC":[null,"NYJ",1],"9-DET-MIA":[null,"MIA",2],"9-CLE-NO":[null,"CLE",35],"9-NYG-PHI":[null,"PHI",15],"9-LA-WAS":[null,"WAS",8],"9-DEN-CAR":[null,"CAR",11],"9-HOU-LAC":[null,"LAC",14],"9-GB-NE":[null,"GB",40],"9-LV-SF":[null,"LV",4],"9-ARI-SEA":[null,"ARI",4],"9-TB-CHI":[null,"TB",5],"9-BUF-MIN":[null,"MIN",16],"10-WAS-NYG":[null,"WAS",16],"10-NE-DET":[null,"NE",12],"10-KC-ATL":[null,"ATL",5],"10-HOU-CLE":[null,"CLE",15],"10-MIN-GB":[null,"MIN",20],"10-JAC-TEN":[null,"TEN",2],"10-MIA-IND":[null,"MIA",16],"10-CAR-NO":[null,"CAR",43],"10-BUF-NYJ":[null,"NYJ",1],"10-SEA-LV":[null,"LV",6],"10-LA-ARI":[null,"ARI",4],"10-SF-DAL":[null,"DAL",9],"10-PIT-CIN":[null,"PIT",15],"10-LAC-BAL":[null,"LAC",18],"11-IND-HOU":[null,"IND",3],"11-MIA-BUF":[null,"MIA",1],"11-NO-CHI":[null,"NO",2],"11-TEN-DAL":[null,"TEN",6],"11-TB-DET":[null,"TB",5],"11-ARI-KC":[null,"ARI",1],"11-PIT-PHI":[null,"PHI",12],"11-BAL-CAR":[null,"BAL",18],"11-NYJ-LAC":[null,"NYJ",24],"11-LV-DEN":[null,"LV",4],"11-JAC-NYG":[null,"NYG",8],"11-MIN-SF":[null,"MIN",29],"11-CIN-WAS":[null,"WAS",6],"12-GB-LA":[null,"GB",37],"12-CHI-DET":[null,"DET",60],"12-PHI-DAL":[null,"PHI",7],"12-KC-BUF":[null,"KC",23],"12-DEN-PIT":[null,"PIT",7],"12-NO-CIN":[null,"NO",2],"12-NYG-IND":[null,"IND",6],"12-NYJ-MIA":[null,"MIA",26],"12-ATL-MIN":[null,"ATL",2],"12-TEN-JAC":[null,"TEN",1],"12-BAL-HOU":[null,"BAL",6],"12-NE-LAC":[null,"NE",59],"12-WAS-ARI":[null,"ARI",5],"12-SEA-SF":[null,"SEA",18],"12-LV-CLE":[null,"LV",18],"12-CAR-TB":[null,"CAR",29],"13-KC-LA":[null,"LA",41],"13-DET-ATL":[null,"ATL",2],"13-JAC-CHI":[null,"JAC",16],"13-CIN-CLE":[null,"CLE",5],"13-WAS-TEN":[null,"TEN",8],"13-GB-NO":[null,"NO",4],"13-SF-NYG":[null,"NYG",8],"13-LAC-TB":[null,"LAC",6],"13-MIA-DEN":[null,"MIA",1],"13-PHI-ARI":[null,"ARI",10],"13-CAR-MIN":[null,"CAR",7],"13-BUF-NE":[null,"NE",4],"13-HOU-PIT":[null,"PIT",46],"13-DAL-SEA":[null,"DAL",14],"14-MIN-NE":[null,"NE",18],"14-KC-CIN":[null,"CIN",29],"14-ATL-CLE":[null,"ATL",6],"14-TEN-DET":[null,"TEN",2],"14-CHI-MIA":[null,"MIA",1],"14-DEN-NYJ":[null,"NYJ",6],"14-IND-PHI":[null,"IND",9],"14-HOU-WAS":[null,"WAS",23],"14-NO-CAR":[null,"NO",4],"14-TB-BAL":[null,"TB",43],"14-LAC-LV":[null,"LAC",8],"14-LA-SF":[null,"LA",7],"14-NYG-SEA":[null,"NYG",8],"14-BUF-GB":[null,"GB",22],"14-PIT-JAC":[null,"PIT",14],"15-SF-LAC":["2026-12-17T05:27:32Z","LAC",4],"15-SEA-PHI":["2026-12-17T05:27:32Z","PHI",5],"15-CHI-BUF":["2026-12-17T05:27:32Z","CHI",28],"15-MIA-GB":["2026-12-17T05:27:32Z","MIA",1],"15-IND-TEN":["2026-12-17T05:27:32Z","IND",47],"15-CLE-NYG":["2026-12-17T05:27:32Z","CLE",46],"15-BAL-PIT":["2026-12-17T05:27:32Z","BAL",16],"15-NO-TB":["2026-12-17T05:27:32Z","NO",4],"15-ATL-WAS":["2026-12-17T05:27:32Z","ATL",5],"15-CIN-CAR":["2026-12-17T05:27:32Z","CAR",14],"15-JAC-HOU":["2026-12-17T05:27:32Z","JAC",74],"15-NYJ-ARI":["2026-12-17T05:27:32Z","ARI",58],"15-DEN-LV":["2026-12-17T05:27:32Z","LV",6],"15-DAL-LA":["2026-12-17T05:27:32Z","DAL",13],"15-DET-MIN":["2026-12-17T05:27:32Z","DET",52],"15-NE-KC":["2026-12-17T05:27:32Z","NE",6]}};
 let spreadFeed=spreadSeed,spreadError='',spreadWeek=0,spreadMode='replay';
 const lineBucket=n=>n<=3?'Toss-up':n<7?'Moderate favorite':n<10?'Strong favorite':'Heavy favorite';
 const lineTime=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'Archive';
 const divisionGame=g=>T[g.a][1]===T[g.h][1]&&T[g.a][2]===T[g.h][2];
 const lineText=l=>ab(l[1])+' −'+l[2];
 function validFeed(d){
- if(d?.season!==2026||!d.lines||!d.checked)return false;
+ if(d?.season!==2026||!d.lines||!d.checked||!d.publicPicks)return false;
  for(const g of G){
   const rows=d.lines[g.id],old=spreadFeed.lines[g.id]||[];
   if(!rows){if(old.length)return false;continue}
@@ -1844,6 +1856,136 @@ function healthLog(g){
   return '<details><summary>Injury and line changes on this device</summary>'+rows.slice().reverse().map(r=>'<p><b>'+lineTime(r.at)+' · '+esc(r.line)+'</b><br>Injuries as of '+lineTime(r.injury)+'<br>'+esc(r.players)+'</p>').join('')+'</details>';
  }catch{return ''}
 }
+function upsetFeatures(prior,week,f,d,line,venue,division,restF,restD,lastYear){
+ function team(t,o){
+  const games=prior.filter(x=>x.wk<week&&(x.h===t||x.a===t)).sort((x,y)=>x.wk-y.wk);
+  const m=games.map(x=>(x.h===t?1:-1)*(x.hs-x.as));
+  const sum=a=>a.reduce((n,x)=>n+x,0);
+  const avg=a=>sum(a)/(a.length||1);
+  const recent=m.slice(-3),early=m.slice(0,-3);
+  const head=games.filter(x=>x.h===o||x.a===o).map(x=>(x.h===t?1:-1)*(x.hs-x.as));
+  return [avg(m)/10,sum(m.map(x=>Math.sign(x)))/(m.length+4),avg(recent)/10,early.length?(avg(recent)-avg(early))/10:0,
+   avg(games.map(x=>x.h===t?x.hs:x.as))/10,avg(head)/10,(lastYear[t]||0)/10,+(games.at(-1)?.wk===week-2&&week>2)];
+ }
+ const fav=team(f,d),dog=team(d,f);
+ return [1,line/7,venue,+division,+(division&&line<=3),(Math.min(restD,14)-Math.min(restF,14))/7,...dog.map((v,i)=>v-fav[i])];
+}
+
+const upsetBeta=[0.139358825, -1.298779751, 0.066724977, -0.029262312, 0.066819458, -0.030887279, -0.128564253, 0.031797748, -0.029916414, 0.037587223, 0.023829601, 0.011061758, -0.010820542, 0.027346772], priorPD={"DAL": -2.3529411764705883, "PHI": 3.176470588235294, "KC": 2, "LAC": 1.6470588235294117, "TB": -1.8235294117647058, "ATL": -2.823529411764706, "CIN": -4.588235294117647, "CLE": -5.882352941176471, "MIA": -4.529411764705882, "IND": 3.176470588235294, "CAR": -4.0588235294117645, "JAC": 8.117647058823529, "LV": -11.235294117647058, "NE": 10, "ARI": -7.823529411764706, "NO": -4.529411764705882, "PIT": 0.5882352941176471, "NYJ": -11.941176470588236, "NYG": -3.411764705882353, "WAS": -5.588235294117647, "TEN": -11.411764705882353, "DEN": 5.294117647058823, "SF": 3.8823529411764706, "SEA": 11.235294117647058, "DET": 4, "GB": 1.8235294117647058, "HOU": 6.411764705882353, "LA": 10.117647058823529, "BAL": 1.5294117647058822, "BUF": 6.823529411764706, "MIN": 0.6470588235294118, "CHI": 1.5294117647058822};
+
+const upPct=x=>Math.round(100*x)+'%';
+const upOrder=(a,b)=>b.risk-a.risk||a.id.localeCompare(b.id);
+const upById=id=>G.find(g=>g.id===id);
+function upResult(x){
+ const g=upById(x.id);
+ if(!g||g.hs==null||g.as==null)return null;
+ return g.hs===g.as?'Tie':(g.hs>g.as?g.h:g.a)===x.dog?'Upset':'Favorite';
+}
+function upGame(g){
+ const line=spreadFeed.lines[g.id]?.at(-1),p=PROJ[g.id]||BT[g.id];
+ if(!line||!p)return null;
+ const [,fav,n]=line,dog=fav===g.h?g.a:g.h;
+ const features=upsetFeatures(DONE,g.wk,fav,dog,n,g.neutral?0:fav===g.h?1:-1,divisionGame(g),Math.round(restDays(fav,g)),Math.round(restDays(dog,g)),priorPD);
+ const base=1/(1+Math.exp(-features.reduce((s,x,i)=>s+x*upsetBeta[i],0)));
+ const myp=dog===g.h?p.wp:1-p.wp,risk=(base+myp)/2;
+ const share=spreadFeed.publicPicks?.[g.id];
+ const crowd=share?.[1]===dog&&Number.isInteger(share[2])&&share[2]>=0&&share[2]<=100?share[2]:null;
+ return {id:g.id,dog,n,myp,risk,base,crowd};
+}
+function upList(w){
+ return G.filter(g=>g.wk===w).map(upGame).filter(Boolean).sort(upOrder);
+}
+function upFirst(w){return G.filter(g=>g.wk===w).sort((a,b)=>a.utc.localeCompare(b.utc)||a.id.localeCompare(b.id))[0];}
+function upFrozen(w){
+ const r=PICK_TRACK.games['2026:'+upFirst(w)?.id];
+ return r?.upsetWeek?.v===1&&Date.parse(r.savedAt)<Date.parse(r.kickoff)?r.upsetWeek.rows:null;
+}
+function upCapture(now){
+ for(const g of G){
+  if(g.wk<15||g.hs!=null||Date.parse(g.utc)<=now||START_LOCKS[g.id])continue;
+  const r=PICK_TRACK.games['2026:'+g.id];
+  if(!r||r.locked||Date.parse(r.savedAt)!==now||!r.yahooLine)continue;
+  const u=upGame(g);if(u)r.upset=u;
+  if(g===upFirst(g.wk)){
+   const rows=upList(g.wk);
+   if(rows.length===G.filter(x=>x.wk===g.wk).length&&rows.every(x=>Date.parse(spreadFeed.lines[x.id].at(-1)[0])<=now&&!START_LOCKS[x.id]&&upById(x.id).hs==null))
+    r.upsetWeek={v:1,rows};
+  }
+ }
+}
+function upDisplay(g){
+ const r=PICK_TRACK.games['2026:'+g.id];
+ return pickLocked(g)&&r?.upset?r.upset:upGame(g);
+}
+function upBadge(g){
+ const x=upDisplay(g);if(!x)return '';
+ const done=pickLocked(g),r=PICK_TRACK.games['2026:'+g.id];
+ const label=done?(r?.upset?'Saved':'Replay'):'Upset chance';
+ return `<div class="up-badge">${label} · ${ab(x.dog)} <b>${upPct(x.risk)}</b>${x.risk>=.5?' · Upset lean':x.risk>=.4?' · Watch':''}</div>`;
+}
+function upDetails(g){
+ const x=upDisplay(g);if(!x)return '';
+ const d=x.dog,f=g.h===d?g.a:g.h,p=BT[g.id]||PROJ[g.id],before=DONE.filter(a=>a.wk<g.wk).sort((a,b)=>a.utc.localeCompare(b.utc));
+ const bits=[],cells=[];
+ const cell=(k,v)=>cells.push('<div>'+esc(k)+'<b>'+esc(v)+'</b></div>');
+ cell('MYP · '+ab(d),upPct(x.myp));cell('Spread model',upPct(x.base));
+ if(x.crowd!=null){cell('Yahoo picks · '+ab(d),x.crowd+'%');cell('MYP minus crowd',(Math.round(100*x.myp)-x.crowd)+' pp')}
+ if(x.myp>=.5)bits.push('MYP favors the underdog');
+ if(divisionGame(g))bits.push(x.n<=3?'Close division matchup':'Division rivals');
+ for(const t of [d,f]){
+  const games=before.filter(a=>a.h===t||a.a===t);
+  const mar=games.map(a=>(a.h===t?1:-1)*(a.hs-a.as));
+  if(mar.length>=4){const delta=mean(mar.slice(-3))-mean(mar.slice(0,-3));cell(ab(t)+' · margin trend',(delta>0?'+':'')+delta.toFixed(1)+' pts')}
+  const trailing=games.filter(a=>{const q=a.box?.q,o=a.h===t?a.a:a.h;return q?.[t]?.length>=2&&q[o]?.length>=2&&q[t][0]+q[t][1]<q[o][0]+q[o][1]});
+  cell(ab(t)+' · won after trailing at half',trailing.length?trailing.filter(a=>a.hs!==a.as&&(a.hs>a.as?a.h:a.a)===t).length+'/'+trailing.length:'No sample');
+  if(byeContext(t,g).bye)bits.push(ab(t)+' off a bye');
+  if(!pickLocked(g)&&HEALTH.week===g.wk&&!HEALTH.refreshError&&Math.abs(Date.now()-Date.parse(HEALTH.reportAt))<36*3600000){
+   const team=t===g.h?p.hh:p.ha;
+   if(team)cell(ab(t)+' · health',team.score+'/100');
+   const qb=team?.list?.filter(r=>r.r.pos==='QB'&&r.r.verified&&r.pr<.95).map(r=>r.r.name);
+   if(qb?.length)bits.push(ab(t)+' QB report · '+qb.join(', '));
+   if(byeContext(t,g).bye)bits.push(ab(t)+' · '+byeReturnNotes(g,t));
+  }
+ }
+ if(g.wk>=15&&spreadFeed.lines[g.id]?.length>1)bits.push('Line moved · '+lineText(spreadFeed.lines[g.id][0])+' → '+lineText(spreadFeed.lines[g.id].at(-1)));
+ return `<details class="availability-block up-box"><summary>Upset factors · ${ab(d)} ${upPct(x.risk)}</summary>
+ <div class="review-grid">${cells.join('')}</div><p>${bits.map(esc).join(' · ')}</p><p>Margin trend compares the last three games with earlier weeks. Public support and halftime history are context only.</p></details>`;
+}
+function upWeek(w){
+ const first=upFirst(w),started=pickLocked(first),saved=upFrozen(w),rows=started&&saved?saved:upList(w);
+ if(!rows.length)return '<div class="yl">Upset watch · Waiting for Yahoo lines</div>';
+ const complete=rows.length===G.filter(g=>g.wk===w).length;
+ const expected=rows.reduce((s,x)=>s+x.risk,0);
+ return `<section class="up-box"><h3>Upset watch · Week ${w}</h3><p>${started?(saved?'Saved before first kickoff':'Historical replay'):'Current estimates'} · ${expected.toFixed(1)} expected in ${rows.length} games${complete?'':' · partial coverage'}</p>
+ <div class="up-three">${rows.slice(0,3).map(x=>{const g=upById(x.id);return `<button type="button" data-jump="${x.id}">${ab(x.dog)}<b>${upPct(x.risk)}</b><small>${upResult(x)||((g.h===x.dog?'vs ':'at ')+ab(g.h===x.dog?g.a:g.h))}</small></button>`}).join('')}</div>
+ <p>Highest three chances · Only 50% or higher leans toward an upset.</p></section>`;
+}
+function upAudit(){
+ const stats=rows=>{
+  const n=rows.length,win=x=>upResult(x)==='Upset',hit=a=>a.filter(win).length;
+  const picks=rows.slice(0,3),close=rows.slice().sort((a,b)=>a.n-b.n||a.id.localeCompare(b.id)).slice(0,3);
+  return {n,w:upById(rows[0].id).wk,h:hit(picks),k:picks.filter(x=>upResult(x)!=='Tie').length,actual:hit(rows),base:hit(close),mypOnly:hit(rows.slice().sort((a,b)=>b.myp-a.myp||a.id.localeCompare(b.id)).slice(0,3)),model:hit(rows.slice().sort((a,b)=>b.base-a.base||a.id.localeCompare(b.id)).slice(0,3)),flips:rows.filter(x=>x.risk>=.5&&upResult(x)!=='Tie').length,good:hit(rows.filter(x=>x.risk>=.5)),exp:rows.reduce((a,x)=>a+x.risk,0)};
+ };
+ const replay=[],saved=[];
+ for(let w=1;w<=18;w++){
+  const slate=G.filter(g=>g.wk===w);
+  if(!slate.length||!slate.every(g=>g.hs!=null&&g.as!=null))continue;
+  const frozen=upFrozen(w),rows=upList(w);
+  if(rows.length===slate.length)replay.push(stats(rows));
+  if(frozen?.length===slate.length)saved.push(stats(frozen));
+ }
+ function report(a,title){
+  const sum=k=>a.reduce((s,x)=>s+x[k],0);
+  if(!a.length)return '<p>'+title+' · Waiting for a full week of results</p>';
+  return `<h4>${title} · ${a.length} weeks</h4><div class="review-grid">
+   <div>Top 3 hits<b>${sum('h')}/${sum('k')}</b></div><div>Upsets caught<b>${sum('h')}/${sum('actual')}</b></div>
+   <div>Closest 3 spreads<b>${sum('base')} hits</b></div><div>MYP alone<b>${sum('mypOnly')} hits</b></div><div>Spread model alone<b>${sum('model')} hits</b></div><div>Expected / actual<b>${sum('exp').toFixed(1)} / ${sum('actual')}</b></div></div>
+   <p>Upset leans ≥50% · ${sum('good')}/${sum('flips')} correct</p>
+   <details><summary>Week by week</summary>${a.map(t=>'<p>W'+t.w+' · '+t.h+'/'+t.k+' alerts hit · '+t.exp.toFixed(1)+' expected · '+t.actual+' actual</p>').join('')}</details>`;
+ }
+ return '<details class="availability-block up-box" open><summary>Upset watch · Results</summary>'+report(saved,'Saved before kickoff')+report(replay,'Replay')+'<p>Each method flags three games a week. An upset means the underdog won outright. Ties excluded from hit rates. Replay uses archived lines and reconstructed MYP forecasts. Open before kickoff to save the list on this device. It locks at the first game.</p></details>';
+}
+
 function lineBadge(g){
  const r=(g.hs!=null||START_LOCKS[g.id]?spreadRow(g,true):null)||spreadRow(g);
  if(!r)return '<div class="yl">Yahoo · No spread available</div>';
@@ -1921,7 +2063,7 @@ function gameRow(g){
     drawer=`<div class="note">${esc(g.venue)}, ${esc(g.city)}${g.neutral?' (neutral)':''} · ${slotGrp(g)}</div><div class="cond">${ed}</div>
       <div class="chips">${keyP.map(({x,m})=>`<span class="chip ${m.mult>1.03?'up':m.mult<0.97?'dn':''}">${ab(x.team)} ${esc(x.name)} ${m.score}</span>`).join('')}</div>
       ${extraBlock(g,p)}${srlBlock(g,p)}${ftdBlock(g,p)}${injBlock(g,p)}`; }
-  return `<details class="g" data-game-id="${g.id}"><summary>${top}<div class="matchup-location">${esc(teamName(g.a))} ${g.neutral?'vs':'@'} ${esc(teamName(g.h))}</div><div class="gl">${tmHTML(g.a,false,done?null:p.ha.score,g)}${sc}${tmHTML(g.h,true,done?null:p.hh.score,g)}</div><div class="game-outcome">${line2?`<div class="odds"><span>${ab(g.a)} ${Math.round(100*(1-p.wp))}%</span><div class="model-pick">${tag}</div><span>${ab(g.h)} ${Math.round(100*p.wp)}%</span></div>${line2}`:`<div class="model-pick">${tag}</div>`}${lineBadge(g)}${myPickRow(g,p)}</div>${teamScorePanel(g,p)}${byeLine(g)}${byeTrialLine(g,p)}${previousResults(g)}${done||observed?'':factorSummary(g,p)}${done||observed?'':ftdUnder(g,p)}<div class="game-update" data-game="${g.id}">${gameUpdate(g)}</div></summary>${lineHistory(g)}${detailedMatchup(g,p)}${scoringDetails(g)}${byeMatch(g)}${availabilityBlock(g,p)}${matchupPatterns(g)}${pickReasonPanel(g)}<div class="drawer">${drawer}</div></details>`;
+  return `<details class="g" data-game-id="${g.id}"><summary>${top}<div class="matchup-location">${esc(teamName(g.a))} ${g.neutral?'vs':'@'} ${esc(teamName(g.h))}</div><div class="gl">${tmHTML(g.a,false,done?null:p.ha.score,g)}${sc}${tmHTML(g.h,true,done?null:p.hh.score,g)}</div><div class="game-outcome">${line2?`<div class="odds"><span>${ab(g.a)} ${Math.round(100*(1-p.wp))}%</span><div class="model-pick">${tag}</div><span>${ab(g.h)} ${Math.round(100*p.wp)}%</span></div>${line2}`:`<div class="model-pick">${tag}</div>`}${lineBadge(g)}${upBadge(g)}${myPickRow(g,p)}</div>${teamScorePanel(g,p)}${byeLine(g)}${byeTrialLine(g,p)}${previousResults(g)}${done||observed?'':factorSummary(g,p)}${done||observed?'':ftdUnder(g,p)}<div class="game-update" data-game="${g.id}">${gameUpdate(g)}</div></summary>${upDetails(g)}${lineHistory(g)}${detailedMatchup(g,p)}${scoringDetails(g)}${byeMatch(g)}${availabilityBlock(g,p)}${matchupPatterns(g)}${pickReasonPanel(g)}<div class="drawer">${drawer}</div></details>`;
 }
 function gameUpdate(g){
  const stamp=Date.parse(HEALTH.reportAt||HEALTH.checkedAt),fresh=HEALTH.week===CUR_WEEK&&Date.now()-stamp<36*3600000;
@@ -1987,7 +2129,7 @@ let PICK_TRACK={version:1,games:{}};let TRACK_ERROR='';
 try{const x=JSON.parse(localStorage.getItem('myp-forward-accuracy-v1')||'null');if(x?.version===1&&x.games&&typeof x.games==='object')PICK_TRACK=x;}catch(e){TRACK_ERROR='Saved tracking data could not be read.';}
 function saveAccuracy(){try{localStorage.setItem('myp-forward-accuracy-v1',JSON.stringify(PICK_TRACK));TRACK_ERROR='';}catch(e){TRACK_ERROR='Tracking could not be saved on this device. Export a backup before closing.';}}
 let START_LOCKS={};try{START_LOCKS=JSON.parse(localStorage.getItem('myp-started-locks-v1')||'{}');}catch(e){}
-function captureAccuracy(now=Date.now()){for(const g of G)FootballFoundation.trackCapture(PICK_TRACK,START_LOCKS,{...g,state:g.hs!=null?'final':g.liveSnapshot?.state||'pre',hs:g.hs??(g.liveSnapshot?.state==='final'?g.liveSnapshot.home:null),as:g.as??(g.liveSnapshot?.state==='final'?g.liveSnapshot.away:null)},PROJ[g.id],myPick(g),PICK_REASONS[reasonKey(g)]||'',HEALTH.reportAt,now);for(const g of G){const row=Object.values(PICK_TRACK.games).find(r=>r.id===g.id);if(row&&!row.locked&&row.savedAt===new Date(now).toISOString()){const line=spreadFeed.lines[g.id]?.at(-1);if(line?.[0]&&Date.parse(line[0])<=now&&now<Date.parse(g.utc))row.yahooLine=line.slice();const trial=PROJ[g.id]?.byeStudy?.trial;if(trial)row.postByeTrial=structuredClone(trial);const correction=PROJ[g.id]?.teamScoreAdjustment;if(correction)row.teamScoreAdjustment=structuredClone(correction);const check=scoringCheck(g);if(check)row.scoringCheck={version:check.version,home:check.home.points,away:check.away.points,total:check.total,throughWeek:check.throughWeek};}}saveAccuracy();try{localStorage.setItem('myp-started-locks-v1',JSON.stringify(START_LOCKS));}catch(e){}}
+function captureAccuracy(now=Date.now()){for(const g of G)FootballFoundation.trackCapture(PICK_TRACK,START_LOCKS,{...g,state:g.hs!=null?'final':g.liveSnapshot?.state||'pre',hs:g.hs??(g.liveSnapshot?.state==='final'?g.liveSnapshot.home:null),as:g.as??(g.liveSnapshot?.state==='final'?g.liveSnapshot.away:null)},PROJ[g.id],myPick(g),PICK_REASONS[reasonKey(g)]||'',HEALTH.reportAt,now);for(const g of G){const row=Object.values(PICK_TRACK.games).find(r=>r.id===g.id);if(row&&!row.locked&&row.savedAt===new Date(now).toISOString()){const line=spreadFeed.lines[g.id]?.at(-1);if(line?.[0]&&Date.parse(line[0])<=now&&now<Date.parse(g.utc))row.yahooLine=line.slice();const trial=PROJ[g.id]?.byeStudy?.trial;if(trial)row.postByeTrial=structuredClone(trial);const correction=PROJ[g.id]?.teamScoreAdjustment;if(correction)row.teamScoreAdjustment=structuredClone(correction);const check=scoringCheck(g);if(check)row.scoringCheck={version:check.version,home:check.home.points,away:check.away.points,total:check.total,throughWeek:check.throughWeek};}}upCapture(now);saveAccuracy();try{localStorage.setItem('myp-started-locks-v1',JSON.stringify(START_LOCKS));}catch(e){}}
 function accuracyResult(row,who){
  if(row.void)return 'Voided';
  if(!row.final)return 'Pending';
@@ -2017,7 +2159,7 @@ function accuracyPanel(wk){
  return `<details class="availability-block" open><summary>Pick accuracy · Week ${wk}</summary>
  <div class="review-grid totals"><div>App · season<b>${accuracyStats(all,'model')}</b></div><div>You · season<b>${accuracyStats(all,'mine')}</b></div><div>App · Week ${wk}<b>${accuracyStats(rows,'model')}</b></div><div>You · Week ${wk}<b>${accuracyStats(rows,'mine')}</b></div></div>
  <p class="track-count">${all.length} saved · ${finished.length} final · Tracking since Week 14</p>
- <details id="ylPanel" class="availability-block"></details>${byeAccuracy(all)}<details><summary>Accuracy details &amp; scoring checks</summary>
+ ${upAudit()}<details id="ylPanel" class="availability-block"></details>${byeAccuracy(all)}<details><summary>Accuracy details &amp; scoring checks</summary>
  ${adjustedScoreAccuracy(all)}${scoringAccuracy}
  <p>When we agreed · App ${accuracyStats(agreed,'model')}</p><p>When we differed · App ${accuracyStats(different,'model')} · You ${accuracyStats(different,'mine')}</p>
  <p>Only picks saved before kickoff count. Ties, pending games and missing picks are excluded from win rates. Historical estimates are separate.</p></details>
@@ -2038,10 +2180,13 @@ function renderWeek(){
   document.getElementById('wkStrip').innerHTML = a ?
       kpi('Week '+wk+' picks', a.hits+'/'+a.decided) + kpi('Avg score miss', a.sErr.toFixed(1)+' pts') + kpi('Margin within 7', a.w7+'/'+a.n) + kpi('Season picks', all.hits+'/'+all.decided)
     : kpi('Games', gs.length) + kpi('Season picks', all.hits+'/'+all.decided, '', pct(all.hits,all.decided)+' right') + kpi('Avg score miss', all.sErr.toFixed(1)+' pts') + kpi('Closest call', (()=>{ const f=gs.filter(g=>g.hs==null).sort((x,y)=>Math.abs(PROJ[x.id].margin)-Math.abs(PROJ[y.id].margin))[0]; return f?ab(f.a)+'–'+ab(f.h):'—'; })())
-      + (()=>{ const up=gs.filter(g=>g.hs==null&&upsetFlags(PROJ[g.id]).length); const sv=gs.filter(g=>g.hs==null).map(g=>{ const p=PROJ[g.id]; return {t:p.margin>=0?g.h:g.a,pr:Math.max(p.wp,1-p.wp),g,p}; }).filter(x=>x.pr>=0.62&&Math.abs(x.p.margin)>3&&(x.p.srl?(x.p.srl.D>=0)===(x.p.margin>=0):true)).sort((a,b)=>b.pr-a.pr);
+      + (()=>{ const up=gs.filter(g=>g.hs==null&&(upDisplay(g)?.risk||0)>=.4); const sv=gs.filter(g=>g.hs==null).map(g=>{ const p=PROJ[g.id]; return {t:p.margin>=0?g.h:g.a,pr:Math.max(p.wp,1-p.wp),g,p}; }).filter(x=>x.pr>=0.62&&Math.abs(x.p.margin)>3&&(x.p.srl?(x.p.srl.D>=0)===(x.p.margin>=0):true)).sort((a,b)=>b.pr-a.pr);
         return kpi('Survivor pick', sv[0]?ab(sv[0].t)+' '+Math.round(sv[0].pr*100)+'%':'—','', sv[1]?'Next: '+sv.slice(1,3).map(x=>ab(x.t)+' '+Math.round(x.pr*100)+'%').join(', '):'')
-          + kpi('Upset alerts', up.length+' games','', up.slice(0,3).map(g=>ab(g.a)+'–'+ab(g.h)).join(', ')||'None'); })();
+          + kpi('Upset ≥40%', up.length+' games','', up.slice(0,3).map(g=>ab(g.a)+'–'+ab(g.h)).join(', ')||'None'); })();
   document.getElementById('weekList').innerHTML = gs.map(gameRow).join('');
+  let watch=document.getElementById('upWatch');
+  if(!watch){watch=document.createElement('div');watch.id='upWatch';document.getElementById('weekList').before(watch);}
+  watch.innerHTML=upWeek(wk);watch.onclick=e=>{const id=e.target.closest('[data-jump]')?.dataset.jump;if(!id)return;const n=[...document.querySelectorAll('details.g')].find(x=>x.dataset.gameId===id);if(n){n.open=true;n.querySelector('.up-box').open=true;n.scrollIntoView({block:'center'});}};
   const old=document.getElementById('accuracyTracker');
   const showLines=document.getElementById('ylPanel')?.open??true;
   const tracker=document.createElement('div');tracker.id='accuracyTracker';if(old)old.remove();tracker.innerHTML=accuracyPanel(wk);document.getElementById('accuracyContent').append(tracker);document.getElementById('ylPanel').open=showLines;mountSpread();

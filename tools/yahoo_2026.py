@@ -6,18 +6,21 @@ def parse(s,w):
   r=r.split('</table>')[0]
   f,u=map(norm,re.findall('<th>([^<>]+)</th>',r))
   line=re.search(r'<td>([0-9]+(?:\.\d+)?) pts</td>\s*<td class="label">Favorite</td>',r)
-  if line and 0<float(line[1])<50:yield f,u,float(line[1])
+  votes=re.findall(r'<dd class="percent">(\d+)%</dd>',r)
+  share=int(votes[1]) if len(votes)==2 and sum(map(int,votes))==100 else None
+  if line and 0<float(line[1])<50:yield f,u,float(line[1]),share
 def ingest(data,games,w,s,at,archive=False):
  lookup={frozenset((a,h)):(id,utc) for week,a,h,id,utc in games if week==w}
  seen=set()
- for f,u,line in parse(s,w):
+ for f,u,line,share in parse(s,w):
   gid,utc=lookup[frozenset((f,u))]
   if gid in seen:raise ValueError('duplicate')
   seen.add(gid)
   if not archive and utc<=at:continue
   hist=data['lines'].setdefault(gid,[])
+  if share is not None:data.setdefault('publicPicks',{})[gid]=[at,u,share]
   entry=[at,f,line]
-  if not hist or (at>hist[-1][0] and hist[-1][1:]!=entry[1:]):hist.append(entry)
+  if not hist or (not archive and at>hist[-1][0] and hist[-1][1:]!=entry[1:]):hist.append(entry)
  if not seen or any(id in data["lines"] and id not in seen and utc>at for id,utc in lookup.values()):raise ValueError('Incomplete lines')
  data['checked'][str(w)]=at
 
