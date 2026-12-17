@@ -287,6 +287,8 @@
       "Personal picks with optional reasons",
       "Projected versus actual score tracking",
       "Position rankings, player comparisons and name suggestions",
+      "Matchup checks, weekly score calibration and upcoming weeks",
+      "Home and away rest records and injury return comparisons",
       "Final-three-minute made three-point averages",
       "Backup and restore in the purchased edition"
     ],
@@ -294,7 +296,7 @@
     "splash": "myp-basketball-amb-splash.webp",
     "marketplace_status": "preview",
     "demo_enabled": true,
-    "version": "1.4.4",
+    "version": "1.5.0",
     "app_path": "basketball/"
   },
   {
