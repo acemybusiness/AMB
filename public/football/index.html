@@ -508,7 +508,7 @@ details.g .wpb.split-white:after{content:"";position:absolute;inset:0 auto 0 var
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.11</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.12</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
@@ -616,8 +616,16 @@ function pair(x,label){if(typeof x!=='string'||!/^\d+[\/-]\d+$/.test(x))throw Er
 function validate(row){if(!row||row.version!==VERSION||typeof row.id!=='string'||!Number.isInteger(row.week)||row.week<1||row.week>18||!Number.isFinite(Date.parse(row.utc))||!Number.isFinite(Date.parse(row.fetchedAt))||!row.teams||!row.teams[row.home]||!row.teams[row.away])throw Error('Invalid scoring report identity');for(const t of [row.home,row.away]){const s=row.teams[t];for(const k of ['points','drives','plays','seconds','rzTD','rzTrips','fgMade','fgAttempts','xpMade','xpAttempts','offTD','returnTD','safeties','conversionPoints'])if(!finite(s[k])||s[k]<0||!Number.isInteger(s[k]))throw Error('Invalid scoring metric '+k);if(s.drives<1||s.drives>40||s.plays<1||s.plays>160||s.seconds>7200||s.rzTD>s.rzTrips||s.rzTD>s.offTD||s.fgMade>s.fgAttempts||s.xpMade>s.xpAttempts||s.points!==6*(s.offTD+s.returnTD)+3*s.fgMade+2*s.safeties+s.conversionPoints)throw Error('Inconsistent scoring report');}return row;}
 function parseSummary(j,g,now=new Date().toISOString()){
  const c=j.header?.competitions?.[0];if(!c?.status?.type?.completed)throw Error('Scoring report not final');const home=c.competitors.find(x=>x.homeAway==='home'),away=c.competitors.find(x=>x.homeAway==='away');if(code(home?.team?.abbreviation)!==g.h||code(away?.team?.abbreviation)!==g.a)throw Error('Wrong scoring matchup');
- const teams={};for(const x of [home,away]){const t=code(x.team.abbreviation),stats=Object.fromEntries((j.boxscore?.teams.find(v=>code(v.team.abbreviation)===t)?.statistics||[]).map(v=>[v.name,v.displayValue])),players=j.boxscore?.players.find(v=>code(v.team.abbreviation)===t),kick=players?.statistics.find(x=>x.name==='kicking');if(!kick?.totals)throw Error('Missing kicking totals');const fg=pair(kick.totals[0],'field goals'),xp=pair(kick.totals[3],'extra points'),rz=pair(stats.redZoneAttempts,'red zone'),clock=String(stats.possessionTime||'').match(/^(\d+):(\d{2})$/);if(!clock||+clock[2]>59)throw Error('Missing possession time');teams[t]={points:count(x.score,'final'),drives:count(stats.totalDrives,'drives'),plays:count(stats.totalOffensivePlays,'plays'),seconds:60*Number(clock[1])+Number(clock[2]),rzTD:rz[0],rzTrips:rz[1],fgMade:fg[0],fgAttempts:fg[1],xpMade:xp[0],xpAttempts:xp[1],offTD:0,returnTD:0,safeties:0,conversionPoints:0};}
- let scores={[g.h]:0,[g.a]:0};const fgCounts={[g.h]:0,[g.a]:0};for(const p of j.scoringPlays||[]){const next={[g.h]:count(p.homeScore,'score progression'),[g.a]:count(p.awayScore,'score progression')},changed=[g.h,g.a].filter(t=>next[t]!==scores[t]);if(changed.length!==1)throw Error('Ambiguous scoring play');const t=changed[0],delta=next[t]-scores[t],kind=p.type?.text||'',s=teams[t];if(delta<1||code(p.team?.abbreviation)!==t)throw Error('Invalid scoring progression');if(/Touchdown|Fumble Recovery|Kickoff|Punt Return/i.test(kind)&&delta>=6&&delta<=8){const drive=(j.drives?.previous||[]).find(d=>d.plays?.some(v=>String(v.id)===String(p.id)));const offensive=/^(Passing|Rushing) Touchdown$/i.test(kind)||(/Fumble/i.test(kind)&&drive&&code(drive.team?.abbreviation)===t);if(offensive)s.offTD++;else s.returnTD++;s.conversionPoints+=delta-6;}else if(/Field Goal Good/i.test(kind)&&delta===3)fgCounts[t]++;else if(/Safety/i.test(kind+' '+(p.text||''))&&delta===2)s.safeties++;else if(/Extra Point|Two.Point|Conversion|Try/i.test(kind)&&delta<=2)s.conversionPoints+=delta;else throw Error('Unsupported scoring play '+kind+' ('+delta+')');scores=next;}
+ const teams={};for(const x of [home,away]){const t=code(x.team.abbreviation),stats=Object.fromEntries((j.boxscore?.teams.find(v=>code(v.team.abbreviation)===t)?.statistics||[]).map(v=>[v.name,v.displayValue])),players=j.boxscore?.players.find(v=>code(v.team.abbreviation)===t),kick=players?.statistics.find(x=>x.name==='kicking');if(!kick?.totals)throw Error('Missing kicking totals');const drives=j.drives?.previous?.filter(d=>code(d.team?.abbreviation)===t);
+ const noKicks=(x.score==='0'||x.score===0)&&kick.totals.length===0&&kick.athletes?.length===0&&drives?.length>0&&drives.every(d=>d.plays?.length&&!d.plays.some(p=>/field goal|extra point|PAT attempt/i.test((p.type?.text||'')+' '+p.text)));
+ const fg=noKicks?[0,0]:pair(kick.totals[0],'field goals'),xp=noKicks?[0,0]:pair(kick.totals[3],'extra points'),rz=pair(stats.redZoneAttempts,'red zone'),clock=String(stats.possessionTime||'').match(/^(\d+):(\d{2})$/);if(!clock||+clock[2]>59)throw Error('Missing possession time');teams[t]={points:count(x.score,'final'),drives:count(stats.totalDrives,'drives'),plays:count(stats.totalOffensivePlays,'plays'),seconds:60*Number(clock[1])+Number(clock[2]),rzTD:rz[0],rzTrips:rz[1],fgMade:fg[0],fgAttempts:fg[1],xpMade:xp[0],xpAttempts:xp[1],offTD:0,returnTD:0,safeties:0,conversionPoints:0};}
+ let scores={[g.h]:0,[g.a]:0};const fgCounts={[g.h]:0,[g.a]:0};for(const p of j.scoringPlays||[]){const next={[g.h]:count(p.homeScore,'score progression'),[g.a]:count(p.awayScore,'score progression')},changed=[g.h,g.a].filter(t=>next[t]!==scores[t]);if(changed.length===2&&/defensive two[ -]point conversion/i.test(p.text||'')&&/Touchdown/i.test(p.type?.text||'')){
+ const offense=code(p.team?.abbreviation),other=offense===g.h?g.a:g.h;
+ if(next[offense]-scores[offense]===6&&next[other]-scores[other]===2){
+  teams[other].conversionPoints+=2;scores[other]=next[other];changed.splice(changed.indexOf(other),1);
+ }
+}
+if(changed.length!==1)throw Error('Ambiguous scoring play');const t=changed[0],delta=next[t]-scores[t],kind=p.type?.text||'',s=teams[t];if(delta<1||code(p.team?.abbreviation)!==t)throw Error('Invalid scoring progression');if(/Touchdown|Fumble Recovery|Kickoff|Punt Return/i.test(kind)&&delta>=6&&delta<=8){const drive=(j.drives?.previous||[]).find(d=>d.plays?.some(v=>String(v.id)===String(p.id)));const offensive=/^(Passing|Rushing) Touchdown$/i.test(kind)||(/Fumble/i.test(kind)&&drive&&code(drive.team?.abbreviation)===t);if(offensive)s.offTD++;else s.returnTD++;s.conversionPoints+=delta-6;}else if(/Field Goal Good/i.test(kind)&&delta===3)fgCounts[t]++;else if(/Safety/i.test(kind+' '+(p.text||''))&&delta===2)s.safeties++;else if(/Extra Point|Two.Point|Conversion|Try/i.test(kind)&&delta<=2)s.conversionPoints+=delta;else throw Error('Unsupported scoring play '+kind+' ('+delta+')');scores=next;}
  for(const t of [g.h,g.a])if(scores[t]!==teams[t].points||fgCounts[t]!==teams[t].fgMade)throw Error('Score reconciliation failed');
  return validate({version:VERSION,id:g.id,week:g.wk,utc:g.utc,home:g.h,away:g.a,providerId:String(j.header.id),fetchedAt:now,source:'ESPN final summary',teams});
 }
@@ -2065,7 +2073,51 @@ async function refreshResults(season,week){
  return {count,statsChanged:count>0||trainingChanged,issues};})().finally(()=>{RESULT_BUSY=null;});return RESULT_BUSY;
 }
 
-async function refreshRosters(){const raw={},depth={};const queue=TEAMS.slice(),fail=[];async function worker(){while(queue.length){const t=queue.shift();try{const rr=await getJSON(FootballFeeds.BASE+'teams/'+ab(t).toLowerCase()+'/roster?season=2026');const dd=await getJSON(FootballFeeds.BASE+'teams/'+ab(t).toLowerCase()+'/depthcharts');raw[t]=rr;depth[t]=dd;}catch(e){fail.push(t);}}}await Promise.all(Array.from({length:4},worker));if(fail.length)throw Error('Roster feed incomplete: '+fail.join(', '));const report=FootballFeeds.rosterReport(raw,depth);if(Object.keys(report.teams).length!==32)throw Error('Incomplete squads');installRoster(report);for(const t of TEAMS){RIDX[t]={};for(const r of RP[t])(RIDX[t][r.ik] ||= []).push(r);}localStorage.setItem('myp-roster-v44',JSON.stringify(report));}
+const savedQB={"BAL":[{"id":"2578570","name":"Jacoby Brissett"},{"id":"4429582","name":"Joe Fagnano"},{"id":"3916387","name":"Lamar Jackson"},{"id":"4035671","name":"Tyler Huntley"},{"id":"4036419","name":"Skylar Thompson"}],"CAR":[{"id":"4685720","name":"Bryce Young"},{"id":"4240703","name":"Kenny Pickett"},{"id":"4428993","name":"Haynes King"}],"ATL":[{"id":"14012","name":"Andy Dalton"},{"id":"5344782","name":"Jack Strand"},{"id":"4360423","name":"Michael Penix Jr."}],"BUF":[{"id":"3918298","name":"Josh Allen"},{"id":"3115293","name":"Kyle Allen"}],"CHI":[{"id":"4431611","name":"Caleb Williams"},{"id":"4434153","name":"Tyson Bagent"},{"id":"15168","name":"Case Keenum"}],"ARI":[{"id":"4428512","name":"Kedon Slovis"},{"id":"4430841","name":"Carson Beck"},{"id":"11394","name":"Josh Johnson"},{"id":"5151948","name":"Joey Aguilar"},{"id":"4038524","name":"Gardner Minshew II"}],"DAL":[{"id":"2577417","name":"Dak Prescott"},{"id":"4426875","name":"Sam Howell"}],"CLE":[{"id":"4432762","name":"Shedeur Sanders"},{"id":"4427238","name":"Dillon Gabriel"},{"id":"4431325","name":"Taylen Green"},{"id":"3122840","name":"Deshaun Watson"}],"DET":[{"id":"3046779","name":"Jared Goff"},{"id":"3044720","name":"Joshua Dobbs"}],"CIN":[{"id":"3915511","name":"Joe Burrow"},{"id":"11252","name":"Joe Flacco"}],"GB":[{"id":"4036378","name":"Jordan Love"},{"id":"14163","name":"Tyrod Taylor"}],"DEN":[{"id":"4426338","name":"Bo Nix"},{"id":"3892775","name":"Jarrett Stidham"},{"id":"4241820","name":"Sam Ehlinger"}],"KC":[{"id":"3139477","name":"Patrick Mahomes"},{"id":"4362887","name":"Justin Fields"},{"id":"4567747","name":"Garrett Nussmeier"}],"LV":[{"id":"4837248","name":"Fernando Mendoza"},{"id":"4260394","name":"Aidan O'Connell"}],"IND":[{"id":"4429084","name":"Anthony Richardson Sr."},{"id":"4683423","name":"Riley Leonard"},{"id":"4039034","name":"Shane Buechele"}],"LAC":[{"id":"4038941","name":"Justin Herbert"},{"id":"4429020","name":"DJ Uiagalelei"},{"id":"3886812","name":"Jake Browning"},{"id":"4383351","name":"Trey Lance"}],"JAC":[{"id":"4360310","name":"Trevor Lawrence"},{"id":"4889929","name":"Quinn Ewers"}],"HOU":[{"id":"4432577","name":"C.J. Stroud"},{"id":"4242546","name":"Davis Mills"},{"id":"4426335","name":"Graham Mertz"}],"MIN":[{"id":"14880","name":"Kirk Cousins"},{"id":"3917315","name":"Kyler Murray"},{"id":"2573079","name":"Carson Wentz"},{"id":"4573398","name":"Max Brosmer"}],"NYG":[{"id":"4433970","name":"J.J. McCarthy"},{"id":"2969939","name":"Jameis Winston"},{"id":"4689114","name":"Jaxson Dart"}],"NE":[{"id":"4240391","name":"Tommy DeVito"},{"id":"4431465","name":"Behren Morton"},{"id":"4431452","name":"Drake Maye"}],"MIA":[{"id":"4433971","name":"Kyle McCord"},{"id":"4429435","name":"Brady Cook"},{"id":"4242512","name":"Malik Willis"}],"NO":[{"id":"4360689","name":"Tyler Shough"},{"id":"4426339","name":"Spencer Rattler"},{"id":"4361259","name":"Zach Wilson"}],"LA":[{"id":"12483","name":"Matthew Stafford"},{"id":"4259553","name":"Stetson Bennett IV"},{"id":"4685522","name":"Ty Simpson"},{"id":"4877717","name":"Matthew Caldwell"}],"PHI":[{"id":"4360698","name":"Joe Milton III"},{"id":"4685201","name":"Tanner McKee"},{"id":"4879250","name":"Cole Payton"},{"id":"4040715","name":"Jalen Hurts"}],"SF":[{"id":"4361741","name":"Brock Purdy"},{"id":"4241464","name":"Mac Jones"},{"id":"4430431","name":"Kurtis Rourke"}],"NYJ":[{"id":"15864","name":"Geno Smith"},{"id":"4685413","name":"Cade Klubnik"}],"TB":[{"id":"3052587","name":"Baker Mayfield"},{"id":"4596472","name":"Jalon Daniels"},{"id":"3120590","name":"Easton Stick"}],"SEA":[{"id":"3912547","name":"Sam Darnold"},{"id":"4432734","name":"Jalen Milroe"},{"id":"3059989","name":"Nick Mullens"},{"id":"3924327","name":"Drew Lock"}],"PIT":[{"id":"3116407","name":"Mason Rudolph"},{"id":"4429955","name":"Will Howard"},{"id":"4714771","name":"Drew Allar"}],"TEN":[{"id":"4688380","name":"Cam Ward"},{"id":"3039707","name":"Mitchell Trubisky"}],"WAS":[{"id":"4426348","name":"Jayden Daniels"},{"id":"2576980","name":"Marcus Mariota"},{"id":"4432722","name":"Athan Kaliakmanis"}]};
+let rosterTask;
+function refreshRosters(){
+ if(!rosterTask)rosterTask=loadSquads().finally(()=>{rosterTask=null});
+ return rosterTask;
+}
+async function loadSquads(){
+ const old=DATA.rosterReport||{},teams={...old.teams},depth={...old.depth},queue=TEAMS.slice();
+ const missing=[],cached=[],stamp=new Date().toISOString();
+ async function worker(){
+  while(queue.length){
+   const t=queue.shift(),base=FootballFeeds.BASE+'teams/'+(t==='WAS'?'wsh':ab(t).toLowerCase())+'/';
+   try{
+    const raw=await getJSON(base+'roster?season=2026');
+    const rows=FootballFeeds.rosterReport({[t]:raw},{}).teams[t];
+    if(!rows?.some(r=>r.pos==='QB')||rows.length<30)throw Error('Partial roster');
+    teams[t]=rows;
+   }catch{missing.push(t)}
+   try{
+    const ids=new Set(teams[t]?.map(r=>String(r.id)));
+    let found;
+    for(const suffix of ['?region=us&lang=en','','?season=2026']){
+     try{
+      const raw=await getJSON(base+'depthcharts'+suffix);
+      const chart=FootballFeeds.rosterReport({},{[t]:raw}).depth[t];
+      if(chart.positions.qb?.length&&ids.has(chart.positions.qb[0].id)){found=chart;break;}
+     }catch{}
+    }
+    if(!found)throw Error('Depth unavailable');
+    depth[t]=found;
+   }catch{
+    cached.push(t);
+    const checkedAt='2026-12-17T04:32:30Z';
+    if(savedQB[t]&&(!depth[t]?.checkedAt||Date.parse(depth[t].checkedAt)<Date.parse(checkedAt)))
+      depth[t]={positions:{qb:savedQB[t]},checkedAt,source:'ESPN saved QB order'};
+   }
+  }
+ }
+ await Promise.all(Array.from({length:6},worker));
+ const report={version:1,checkedAt:stamp,teams,depth,missing,cached,source:'ESPN rosters and depth charts'};
+ installRoster(report);
+ for(const t of TEAMS){RIDX[t]={};for(const r of RP[t])(RIDX[t][r.ik] ||= []).push(r);}
+ try{localStorage.setItem('myp-roster-v44',JSON.stringify(report));}catch{report.cacheError=true}
+ return report;
+}
 let refreshMessage='';
 function healthNotice(message=''){
  const fresh=HEALTH.week===CUR_WEEK&&(Date.now()-Date.parse(HEALTH.reportAt||HEALTH.checkedAt))<36*3600000;
@@ -2091,7 +2143,7 @@ async function refreshHealth(){
   const payload=await getJSON('https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries');
   const stamp=Date.parse(payload.timestamp);
   if(payload.season?.year!==season||!Number.isFinite(stamp)||Date.now()-stamp>36*3600000||stamp>Date.now()+300000)throw Error('Injury feed is stale or for a different season');
-  saveScoring();saveContributions();let rosterError='';try{await refreshRosters();}catch(e){rosterError=' · Saved rosters retained';}
+  saveScoring();saveContributions();let rosterError='';try{const r=await refreshRosters();if(r.missing.length)rosterError+=' · Saved rosters retained for '+r.missing.join(', ');if(r.cached.length)rosterError+=' · Saved depth retained for '+r.cached.join(', ');if(r.cacheError)rosterError+=' · Roster cache not saved';}catch(e){rosterError=' · Saved rosters retained';REVIEW.rosterError=e.message;}
   HEALTH=detailedHealth(payload,week,T);
   HEALTH.refreshError='';
   applyHealthReport(HEALTH);
@@ -2128,7 +2180,11 @@ function reviewFlags(g){
  if(!reviewFresh(REVIEW.checkedAt,0.5))flags.push('Full review needs refresh');
  if(DATA.resultsIssue||!reviewFresh(DATA.resultsCheckedAt,0.5))flags.push('Latest results need verification');
  if(HEALTH.refreshError||HEALTH.week!==calendarWeek()||!reviewFresh(HEALTH.reportAt||HEALTH.checkedAt,36)||![g.a,g.h].every(t=>Object.hasOwn(HEALTH.teams||{},t)))flags.push('Injury coverage incomplete or stale');
- if(!reviewFresh(DATA.rosterReport?.checkedAt,24)||REVIEW.rosterError)flags.push('Depth chart needs verification');
+ for(const t of [g.a,g.h]){
+  const r=DATA.rosterReport;
+  if(!reviewFresh(r?.checkedAt,24)||r?.missing?.includes(t))flags.push(ab(t)+': roster needs verification');
+  if(!reviewFresh(r?.depth?.[t]?.checkedAt,24)||r?.cached?.includes(t))flags.push(ab(t)+': verify saved depth chart · '+reviewTime(r?.depth?.[t]?.checkedAt));
+ }
  if(!indoor(g)&&(!reviewFresh(REVIEW.weather[g.id]?.checkedAt,3)||REVIEW.weather[g.id]?.error))flags.push('Kickoff weather unverified');
  if(REVIEW.newsError||!reviewFresh(REVIEW.newsCheckedAt,0.5))flags.push('News feed needs refresh');
  for(const t of [g.a,g.h]){
@@ -2162,8 +2218,11 @@ async function reviewAll(){
   REVIEW.error='';REVIEW.rosterError='';
   const h=await Promise.allSettled([refreshHealth(),reviewWeather(),(async()=>{try{const j=await getJSON(FootballFeeds.BASE+'news?limit=100');REVIEW.news=reviewNews(j);REVIEW.newsCheckedAt=new Date().toISOString();REVIEW.newsError='';}catch(e){REVIEW.newsError=e.message;}})()]);
   // Depth refresh is independent of injury-feed availability.
-  if(HEALTH.refreshError||!reviewFresh(DATA.rosterReport?.checkedAt,0.25)){try{await refreshRosters();}catch(e){REVIEW.rosterError=e.message;}}
-  const issues=[];if(HEALTH.refreshError)issues.push('injury check incomplete');if(REVIEW.rosterError)issues.push('depth check incomplete');if(h[1].status==='rejected'||h[1].value)issues.push('some weather unavailable');if(REVIEW.newsError)issues.push('news unavailable');if(DATA.resultsIssue)issues.push('some results unavailable');REVIEW.error=issues.join(' · ');REVIEW.checkedAt=new Date().toISOString();reviewSave();runAll();
+  if(HEALTH.refreshError){try{await refreshRosters();applyHealthReport(HEALTH);}catch(e){REVIEW.rosterError=e.message;}}
+  const r=DATA.rosterReport;
+  if(r?.missing?.length||r?.cached?.length)REVIEW.rosterError='Saved data used';
+  runAll();
+  const issues=[];if(HEALTH.refreshError)issues.push('injury check incomplete');if(r?.missing?.length)issues.push('saved rosters · '+r.missing.join(', '));if(r?.cached?.length)issues.push('saved depth · '+r.cached.join(', '));if(REVIEW.rosterError&&!r?.missing?.length&&!r?.cached?.length)issues.push('roster check incomplete');if(h[1].status==='rejected'||h[1].value)issues.push('some weather unavailable');if(REVIEW.newsError)issues.push('news unavailable');if(DATA.resultsIssue)issues.push('some results unavailable');REVIEW.error=issues.join(' · ');REVIEW.checkedAt=new Date().toISOString();reviewSave();runAll();
  })().catch(e=>{REVIEW.error='Review incomplete: '+e.message;}).finally(()=>{REVIEW_BUSY=null;if(btn)btn.disabled=false;renderReviews();});
  renderReviews();return REVIEW_BUSY;
 }
