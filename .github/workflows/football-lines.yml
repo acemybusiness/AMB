@@ -1,0 +1,27 @@
+name: Football lines 2026
+on:
+  schedule:
+    - cron: '17 0,12,16,20 * 12,1 *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/football-lines.yml']
+permissions:
+  contents: write
+concurrency: football-2026-lines
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 tools/yahoo_2026.py
+      - name: Save verified public lines only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          path=public/football/yahoo-2026.json
+          git diff --quiet -- "$path" && exit 0
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" -f branch=main -f message="Refresh 2026 football spreads" -f sha="$(git rev-parse HEAD:$path)" -f content="$(base64 -w0 "$path")" --silent
