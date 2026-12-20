@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync(__dirname+'/../public/football/index.html','utf8');
+const source=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('root.FootballTeamScores=api'));
+const ctx={};vm.createContext(ctx);vm.runInContext(source,ctx);const api=ctx.FootballTeamScores;
+const now=Date.parse('2026-12-20T05:00:00Z');
+const games=Array.from({length:10},(_,i)=>({id:String(i),h:'H',a:'A',hs:20,as:30,wk:i+1,utc:new Date(now-(20-i)*86400000).toISOString()}));
+const bt=Object.fromEntries(games.map(g=>[g.id,{sh:26,sa:24}]));
+let corrections=api.derive(games,bt,{},now,{},11);assert.equal(corrections.H.correction,-3);assert.equal(corrections.A.correction,3);
+const base={sh:26,sa:24},x=api.adjust({h:'H',a:'A'},base,corrections);assert.equal(x.home,23);assert.equal(x.away,27);api.validate(x,23,27);
+assert.equal(api.derive(games,bt,{},now,{},5).H.games,4,'earlier weeks only');
+assert.equal(api.derive([{...games[0],utc:new Date(now+1000).toISOString()}],bt,{},now).H,undefined,'future games excluded');
+const tracking={games:{one:{id:'0',savedAt:'2026-10-01T00:00Z',kickoff:games[0].utc,homeScore:23,awayScore:27,teamScoreAdjustment:x}}};
+assert.equal(api.derive([games[0]],bt,tracking,now).H.totalError,6,'use unadjusted saved baseline to avoid feedback');
+assert.equal(api.derive([games[0]],bt,{},now).H.correction,-1,'small samples shrink');
+const invalid={...x,homeCorrection:-4,home:22};assert.throws(()=>api.validate(invalid,22,27));
+for(const version of ['team-bias-v1','team-bias-v2'])api.validate({...x,version,home:26,away:24,homeCorrection:0,awayCorrection:0},26,24);
+console.log('PASS compensation: direction, cap, small-sample shrinkage, chronology, future exclusion, feedback prevention, validation, legacy backup compatibility.');

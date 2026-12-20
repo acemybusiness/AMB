@@ -527,7 +527,7 @@ details.g .wpb.split-white:after{content:"";position:absolute;inset:0 auto 0 var
       <button role="tab" data-tab="players" aria-selected="false">Players</button>
     <button role="tab" data-tab="accuracy" aria-selected="false">Accuracy</button></nav>
   </div>
-<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.15</div></header>
+<div style="text-align:center;font-size:11px;color:#92a89c;padding:3px">v4.8.16</div></header>
 
 <main class="wrap"><p id="footballSaveWarning" role="alert" hidden></p>
   <section id="tab-week">
@@ -583,13 +583,18 @@ details.g .wpb.split-white:after{content:"";position:absolute;inset:0 auto 0 var
 <script src="season-data-9.js"></script>
 <script src="season-data-10.js"></script>
 <script>(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.FootballTeamScores=api;})(globalThis,function(){
-'use strict';const VERSION='team-bias-v2';const round=x=>Math.sign(x)*Math.floor(Math.abs(x)+.5);
-function derive(games,backtest,tracking={},now=Date.now(),pinned={}){
- const out={};for(const g of games){if(g.hs==null||g.as==null||Date.parse(g.utc)>now)continue;const record=Object.values(tracking.games||{}).find(r=>r.id===g.id&&Date.parse(r.savedAt)<Date.parse(r.kickoff)),b=backtest[g.id],base=pinned[g.id];const home=record?.homeScore??base?.homeScore??b?.sh,away=record?.awayScore??base?.awayScore??b?.sa;if(!Number.isFinite(home)||!Number.isFinite(away))continue;for(const [team,estimate,actual] of [[g.h,home,g.hs],[g.a,away,g.as]]){const r=out[team] ||= {team,games:0,totalError:0,frozen:0,recalculated:0};r.games++;r.totalError+=estimate-actual;r[record?'frozen':'recalculated']++;}}
- for(const r of Object.values(out)){r.meanError=r.totalError/r.games;r.reliability=r.games/(r.games+8);r.proposedCorrection=Math.max(-3,Math.min(3,-round(r.totalError/(r.games+8))));r.correction=0;if(Object.is(r.correction,-0))r.correction=0;}return out;
+'use strict';const VERSION='team-bias-v3';const round=x=>Math.sign(x)*Math.floor(Math.abs(x)+.5);
+function derive(games,backtest,tracking={},now=Date.now(),pinned={},beforeWeek=19){
+ const out={};for(const g of games){if(g.hs==null||g.as==null||g.wk>=beforeWeek||!Number.isFinite(Date.parse(g.utc))||Date.parse(g.utc)>=now)continue;const record=Object.values(tracking.games||{}).find(r=>r.id===g.id&&Date.parse(r.savedAt)<Date.parse(r.kickoff)),b=backtest[g.id],base=pinned[g.id];const home=record?.teamScoreAdjustment?.baseHome??record?.homeScore??base?.homeScore??b?.sh,away=record?.teamScoreAdjustment?.baseAway??record?.awayScore??base?.awayScore??b?.sa;if(!Number.isFinite(home)||!Number.isFinite(away))continue;for(const [team,estimate,actual] of [[g.h,home,g.hs],[g.a,away,g.as]]){const r=out[team] ||= {team,games:0,totalError:0,frozen:0,recalculated:0};r.games++;r.totalError+=estimate-actual;r[record?'frozen':'recalculated']++;}}
+ for(const r of Object.values(out)){r.meanError=r.totalError/r.games;r.reliability=r.games/(r.games+8);r.proposedCorrection=Math.max(-3,Math.min(3,-round(r.totalError/(r.games+8))));r.correction=r.proposedCorrection;if(Object.is(r.correction,-0))r.correction=0;}return out;
 }
-function adjust(g,p,corrections){const h=corrections[g.h],a=corrections[g.a];return {version:VERSION,home:Math.max(0,p.sh+(h?.correction||0)),away:Math.max(0,p.sa+(a?.correction||0)),homeCorrection:h?.correction||0,awayCorrection:a?.correction||0,homeSample:h?.games||0,awaySample:a?.games||0,homeMeanError:h?.meanError||0,awayMeanError:a?.meanError||0};}
-function validate(x,home,away){if(!x||!['team-bias-v1',VERSION].includes(x.version)||!['home','away','homeCorrection','awayCorrection','homeSample','awaySample'].every(k=>Number.isInteger(x[k]))||x.home<0||x.away<0||x.home>100||x.away>100||Math.abs(x.homeCorrection)>100||Math.abs(x.awayCorrection)>100||x.homeSample<0||x.awaySample<0||x.homeSample>400||x.awaySample>400||!Number.isFinite(x.homeMeanError)||!Number.isFinite(x.awayMeanError)||x.home!==Math.max(0,home+x.homeCorrection)||x.away!==Math.max(0,away+x.awayCorrection))throw Error('Invalid saved team-score adjustment');if(x.version===VERSION&&(x.homeCorrection!==0||x.awayCorrection!==0))throw Error('Invalid progressive correction');return x;}
+function adjust(g,p,corrections){const h=corrections[g.h],a=corrections[g.a];return {version:VERSION,baseHome:p.sh,baseAway:p.sa,home:Math.max(0,p.sh+(h?.correction||0)),away:Math.max(0,p.sa+(a?.correction||0)),homeCorrection:h?.correction||0,awayCorrection:a?.correction||0,homeSample:h?.games||0,awaySample:a?.games||0,homeMeanError:h?.meanError||0,awayMeanError:a?.meanError||0};}
+function validate(x,home,away){
+ const current=x?.version===VERSION,baseHome=current?x.baseHome:home,baseAway=current?x.baseAway:away;
+ if(!x||!['team-bias-v1','team-bias-v2',VERSION].includes(x.version)||!['home','away','homeCorrection','awayCorrection','homeSample','awaySample'].every(k=>Number.isInteger(x[k]))||![x.home,x.away,baseHome,baseAway].every(n=>Number.isInteger(n)&&n>=0&&n<=100)||Math.abs(x.homeCorrection)>100||Math.abs(x.awayCorrection)>100||x.homeSample<0||x.awaySample<0||x.homeSample>400||x.awaySample>400||!Number.isFinite(x.homeMeanError)||!Number.isFinite(x.awayMeanError)||x.home!==Math.max(0,baseHome+x.homeCorrection)||x.away!==Math.max(0,baseAway+x.awayCorrection))throw Error('Invalid saved team-score adjustment');
+ if(x.version==='team-bias-v2'&&(x.homeCorrection!==0||x.awayCorrection!==0))throw Error('Invalid progressive correction');
+ if(current&&(Math.abs(x.homeCorrection)>3||Math.abs(x.awayCorrection)>3||x.home!==home||x.away!==away))throw Error('Invalid compensated score');return x;
+}
 return {VERSION,round,derive,adjust,validate};
 });
 </script><script>(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.FootballContributions=api;})(globalThis,function(){
@@ -743,7 +748,7 @@ return {VERSION,validate,parseSummary,project,apply};
   }
   if(r&&(locks[g.id]||r.locked)){r.locked=true;return;}
   if(locks[g.id]||state!=='pre'||g.wk<14||!p||Date.parse(g.utc)>now+8*86400000)return;
-  store.games[key]={id:g.id,season:2026,week:g.wk,away:g.a,home:g.h,kickoff:g.utc,savedAt:new Date(now).toISOString(),modelVersion:'4.8.15',model:p.wp>=.5?g.h:g.a,prob:Math.max(p.wp,1-p.wp),homeProbability:p.wp,homeScore:p.sh,awayScore:p.sa,mine:mine||null,reason:reason||'',injuryReport:healthAt||null,locked:false};
+  store.games[key]={id:g.id,season:2026,week:g.wk,away:g.a,home:g.h,kickoff:g.utc,savedAt:new Date(now).toISOString(),modelVersion:'4.8.16',model:p.wp>=.5?g.h:g.a,prob:Math.max(p.wp,1-p.wp),homeProbability:p.wp,homeScore:p.sh,awayScore:p.sa,mine:mine||null,reason:reason||'',injuryReport:healthAt||null,locked:false};
  }
  function mergeTracking(current,incoming){
   const result=structuredClone(current);
@@ -927,7 +932,7 @@ let CUR_WEEK = calendarWeek();
 const WEST = new Set(['LA','LAC','SF','SEA','LV']);
 /* Engine config: every tunable weight lives here so it can be tested, logged and reused for other sports.
    LEGACY reproduces the v1 engine exactly; the Engine check panel backtests both. */
-const ENGINE_VERSION = '4.8.2 · progressive baseline · independent results refresh';
+const ENGINE_VERSION = '4.8.16 · progressive baseline · prior-game compensation';
 const LEGACY = {sigma:13.5, uncK:0, toW:0, ftdPseudo:2.5, label:'v1 (original)'};
 const ENGINE = {sigma:12, uncK:1, toW:0, ftdPseudo:5, label:'v2'};
 let CFG = ENGINE;
@@ -1165,7 +1170,26 @@ function renderReturningPlayers(){
  document.getElementById('returnTeam').onchange=e=>{RETURN_SELECTED=e.target.value;renderReturningPlayers();};
 }
 
-function attachTeamScoreAdjustments(){let added=false;for(const g of DONE)if(!TEAM_SCORE_BASELINES[g.id]&&BT[g.id]){TEAM_SCORE_BASELINES[g.id]={homeScore:BT[g.id].sh,awayScore:BT[g.id].sa};added=true;}if(added)try{localStorage.setItem('myp-score-baselines-v47',JSON.stringify({version:1,baselines:TEAM_SCORE_BASELINES}));}catch(e){DATA.teamBaselineCacheFailed=true;}TEAM_SCORE_CORRECTIONS=FootballTeamScores.derive(DONE,BT,PICK_TRACK,Date.now(),TEAM_SCORE_BASELINES);for(const g of FUT){const p=PROJ[g.id],old=Object.values(PICK_TRACK.games).find(r=>r.id===g.id);if(old?.teamScoreAdjustment&&(old.locked||Date.parse(old.kickoff)<=Date.now()))p.teamScoreAdjustment=old.teamScoreAdjustment;else if(Date.parse(g.utc)>Date.now())p.teamScoreAdjustment=FootballTeamScores.adjust(g,p,TEAM_SCORE_CORRECTIONS);}}
+function attachTeamScoreAdjustments(){
+ let added=false;for(const g of DONE)if(!TEAM_SCORE_BASELINES[g.id]&&BT[g.id]){TEAM_SCORE_BASELINES[g.id]={homeScore:BT[g.id].sh,awayScore:BT[g.id].sa};added=true;}
+ if(added)try{localStorage.setItem('myp-score-baselines-v47',JSON.stringify({version:1,baselines:TEAM_SCORE_BASELINES}));}catch(e){DATA.teamBaselineCacheFailed=true;}
+ TEAM_SCORE_CORRECTIONS=FootballTeamScores.derive(DONE,BT,PICK_TRACK,Date.now(),TEAM_SCORE_BASELINES);
+ for(const g of FUT){
+  const p=PROJ[g.id],old=Object.values(PICK_TRACK.games).find(r=>r.id===g.id);
+  const started=START_LOCKS[g.id]||old?.locked||Date.parse(g.utc)<=Date.now()||['live','final','void'].includes(g.liveSnapshot?.state);
+  if(started){if(old?.teamScoreAdjustment)p.teamScoreAdjustment=old.teamScoreAdjustment;continue;}
+  // Freeze the training cutoff to earlier weeks; never learn from this matchup or later games.
+  const corrections=FootballTeamScores.derive(DONE,BT,PICK_TRACK,Date.now(),TEAM_SCORE_BASELINES,g.wk);
+  const x=FootballTeamScores.adjust(g,p,corrections),delta=x.homeCorrection-x.awayCorrection;
+  p.teamScoreAdjustment=x;
+  p.ph=Math.max(0,p.ph+x.homeCorrection);p.pa=Math.max(0,p.pa+x.awayCorrection);p.sh=x.home;p.sa=x.away;
+  p.margin+=delta;
+  // Move the existing blended probability by the same normal-CDF margin shift.
+  p.wp=clamp(p.wp+phi(p.margin/p.sig)-phi((p.margin-delta)/p.sig),.001,.999);
+  p.conf=confLabel(Math.max(p.wp,1-p.wp));p.cls=gameClass(p.margin);
+  p.F.push(['Prior-game score compensation',delta]);p.qtr=qtrSplit(g.h,g.a,p.sh,p.sa);
+ }
+}
 function correctionWords(n){return n>0?'raise '+n:n<0?'lower '+Math.abs(n):'no change';}
 function teamScorePanel(g,p){const saved=Object.values(PICK_TRACK.games).find(r=>r.id===g.id),done=g.hs!=null,valid=x=>x&&Number.isFinite(x.away)&&Number.isFinite(x.home),legacy=saved&&Number.isFinite(saved.awayScore)&&Number.isFinite(saved.homeScore)?{away:saved.awayScore,home:saved.homeScore}:null,x=valid(saved?.teamScoreAdjustment)?saved.teamScoreAdjustment:legacy||(!done?(valid(p.teamScoreAdjustment)?p.teamScoreAdjustment:{away:p.sa,home:p.sh}):null);if(!done)return '';return `<div class="forecast-compare"><span>${saved&&x?'Saved projection':'Estimated score'}</span><b>${x?x.away+'–'+x.home:p.sa+'–'+p.sh}</b></div>`;}
 
@@ -1177,7 +1201,7 @@ function renderTeamScoreCorrections(){
  node.innerHTML=`<details class="availability-block" ${opened?'open':''}><summary>Team score calibration</summary>
  <label>Show <select>${'<option value="season">Season average</option>'}${weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('')}</select></label>
  <div class="cal-count" aria-live="polite"></div>
- <p>High means the forecast was above the actual score. Low means it was below.</p>
+ <p>High means the forecast was above the actual score. Low means it was below. Future picks include a sample-weighted correction of up to 3 points per team from earlier weeks. Historical estimates are separate from saved pregame forecasts.</p>
  <table><thead></thead><tbody></tbody></table>
  </details>`;
  const select=node.querySelector('select');

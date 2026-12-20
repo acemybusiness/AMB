@@ -1,0 +1,24 @@
+{
+  "future": 61,
+  "changed": 55,
+  "example": {
+    "id": "15-BAL-PIT",
+    "base": [
+      18,
+      25
+    ],
+    "adjusted": [
+      18,
+      24
+    ],
+    "wp": 0.6879700352421244
+  },
+  "retrospective": {
+    "games": 176,
+    "baseMAE": 7.431818181818182,
+    "correctedMAE": 7.65625
+  },
+  "lockedPreserved": true,
+  "backupRestored": true
+}
+PASS full app DOM, tabs, adjusted scores/probability, rerun, kickoff lock, full backup/restore. Visual browser check unavailable.
