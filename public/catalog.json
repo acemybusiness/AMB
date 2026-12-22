@@ -235,24 +235,21 @@
     "tagline": "",
     "description": "Pick A Square is an easy-to-use digital squares game for parties, sporting events, fundraisers, and friendly competitions. Create and customize boards, add players, select multiple squares, generate numbers, save games, and print completed boards—all from a colorful, phone-friendly app.",
     "features": [
-      "• Create customized digital square boards",
-      "• Add players and assign multiple squares",
-      "• Fast tap-and-drag square selection",
-      "• Easy tap-to-unselect controls",
-      "• Import player and square information",
-      "• Generate and lock randomized numbers",
-      "• View player names and square totals",
-      "• Save and reopen multiple games",
-      "• Add game and event details",
-      "• Print completed boards",
-      "• Bright neon, easy-to-read design",
-      "• Works on phones, tablets, and computers",
-      "• Suitable for sports, parties, fundraisers, and friendly competitions"
+      "• Standard, 25-square and 5 SQ boards",
+      "• Reuse names and positions across games on a selected date",
+      "• Select individual games or All Games",
+      "• Keep numbers or generate fresh numbers for each game",
+      "• Quarter, halftime/final or complete score-change winners",
+      "• Touchdown and extra point counted as one score change",
+      "• Save and reopen practice boards in this browser",
+      "• Phone-friendly three-column winner history",
+      "• Import photo names and colors without entering them again"
     ],
     "icon": "d4070b00bd0dee62.webp",
     "splash": "dc2c96fca7ff8f1a.webp",
     "marketplace_status": "available",
-    "demo_enabled": true
+    "demo_enabled": true,
+    "version": "1.12.2"
   },
   {
     "permanent_app_id": "myp-football",

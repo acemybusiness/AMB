@@ -40,3 +40,9 @@ Basketball v1.4.4 uses Courtside Luxe orange/copper and black presentation via l
 ## Hockey Ice Luxe 1.2.0
 
 `public/hockey/` is the watermarked NHL demo, with separate `myp:demo:nhl:` personal keys and `myp-nhl-demo-data` database. Clean full-edition HTML/source and customer download archives are stored privately in the owner Library/Drive. Results poll each minute while visible; injury and roster failures do not block results. Seed: 535 finals through December 14, 2026, 535 boxes and 530 verified final-three-minute reports. Goalies and skaters have separate scales; goalie scenarios are unconfirmed. No checkout/entitlement backend is connected. Run `node check.mjs`, `node test-hockey-demo.cjs` and `node test-purchase-downloads.cjs` for release checks.
+
+## Pick A Square v1.12.2 demo update
+
+The AMB Pick A Square demo now includes 5 SQ near Board Size, selectable quarter/halftime-final/complete-score-change rules, three-column winner history, names-only photo reuse, and multi-game creation by sport/date with All Games and keep/generate-number choices. It retains the `amb-pas-demo` practice storage namespace and existing plans. ESPN is the sole external schedule/score feed allowed by its page policy. Automatic remote text OCR stays disabled in this demo; team names can be entered manually. The demo remains watermarked, with PNG/share delivery redirected to plan information, no board-server access, no install worker and no purchase fulfillment.
+
+`tests/pas-demo-release.cjs` validates demo restrictions, practice save/5 SQ and winner displays using the existing Pick A Square DOM harness supplied through `PAS_DOM_HARNESS`. The marketplace check also verifies the authorized ESPN URL and all existing listings. The football version expectation now matches the already-published 4.8.16 catalog/file; no MYP app files are changed by this release.

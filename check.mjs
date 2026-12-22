@@ -20,7 +20,7 @@ for (const item of products) {
 const demo = read('pick-a-square/index.html')
 new Script(demo.split('<script id="msa-v1-app">')[1].split('</script>')[0])
 new Script(read('market.js'))
-for (const content of [read('index.html'),read('catalog.json'),read('market.js'),read('market.css'),demo]) {
+for (const content of [read('index.html'),read('catalog.json'),read('market.js'),read('market.css'),demo.replace(/https:\/\/site\.api\.espn\.com(?=[/;'\"])/g,'')]) {
   assert(!/https?:\/\/|\/api\/|\/checkout|\/admin|\/purchases|BEGIN [A-Z ]*PRIVATE KEY|[\w.-]+@[\w.-]+\.[a-z]{2,}/i.test(content),'Review external link, private route or sensitive data')
 }
 for (const m of demo.matchAll(/url\("([a-z0-9.\/-]+)"\)/gi)) assert(!m[1].includes('..') && fs.existsSync('public/pick-a-square/'+m[1]),m[1])
@@ -36,7 +36,7 @@ for(const name of ['index.html','market.js','pick-a-square/index.html']){
 }
 for(const file of fs.readdirSync('public',{recursive:true}))assert(!/webmanifest|(^|[\\/])(sw\.js|play|checkout|admin|private|.*\.zip|.*\.apk)([.\\/]|$)/i.test(file),file)
 
-for(const [sport,version] of [['football','4.8.15'],['basketball','1.5.0'],['hockey','1.2.0'],['baseball','1.2.2'],['soccer','1.2.0']]){const html=read(sport+'/index.html');assert(html.includes('v'+version));assert(html.includes('href="../index.html"'));for(const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)){if(/application\/json/.test(m[1]||'')){if(m[2].trim())JSON.parse(m[2]);}else new Script(m[2]);}assert(!/BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._-]+@(?:gmail|outlook)\.com/i.test(html));}
+for(const [sport,version] of [['football','4.8.16'],['basketball','1.5.0'],['hockey','1.2.0'],['baseball','1.2.2'],['soccer','1.2.0']]){const html=read(sport+'/index.html');assert(html.includes('v'+version));assert(html.includes('href="../index.html"'));for(const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)){if(/application\/json/.test(m[1]||'')){if(m[2].trim())JSON.parse(m[2]);}else new Script(m[2]);}assert(!/BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._-]+@(?:gmail|outlook)\.com/i.test(html));}
 console.log('All five MYP apps,versions,return links and inline scripts checked');
 
 const seasonNode={textContent:""};for(const match of read("football/index.html").matchAll(/<script src="(season-data-\d+\.js)"><\/script>/g)){const code=read("football/"+match[1]);new Script(code).runInNewContext({document:{getElementById:()=>seasonNode}})};const nflSeed=JSON.parse(seasonNode.textContent);assert.deepEqual(nflSeed.myPicks,{});assert(nflSeed.games.length>200);console.log("Football season chunks reconstruct exactly; no personal picks embedded");
